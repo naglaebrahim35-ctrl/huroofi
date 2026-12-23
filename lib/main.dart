@@ -1,43 +1,149 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() => runApp(const App());
-
-// ===================== البيانات =====================
-class Letter {
-  final String l, word, emoji;
-  const Letter(this.l, this.word, this.emoji);
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    final p = await SharedPreferences.getInstance();
+    stars.value = p.getInt('stars') ?? 0;
+  } catch (_) {}
+  runApp(const App());
 }
 
-const letters = [
-  Letter('أ', 'أرنب', '🐰'),
-  Letter('ب', 'بطة', '🦆'),
-  Letter('ت', 'تفاحة', '🍎'),
-  Letter('ث', 'ثعلب', '🦊'),
-  Letter('ج', 'جمل', '🐫'),
-  Letter('ح', 'حصان', '🐴'),
-  Letter('خ', 'خروف', '🐑'),
-  Letter('د', 'دجاجة', '🐔'),
-  Letter('ذ', 'ذرة', '🌽'),
-  Letter('ر', 'روبوت', '🤖'),
-  Letter('ز', 'زرافة', '🦒'),
-  Letter('س', 'سمكة', '🐟'),
-  Letter('ش', 'شمس', '☀️'),
-  Letter('ص', 'صاروخ', '🚀'),
-  Letter('ض', 'ضفدع', '🐸'),
-  Letter('ط', 'طائرة', '✈️'),
-  Letter('ظ', 'ظرف', '✉️'),
-  Letter('ع', 'عنب', '🍇'),
-  Letter('غ', 'غزال', '🦌'),
-  Letter('ف', 'فيل', '🐘'),
-  Letter('ق', 'قمر', '🌙'),
-  Letter('ك', 'كلب', '🐶'),
-  Letter('ل', 'ليمون', '🍋'),
-  Letter('م', 'موز', '🍌'),
-  Letter('ن', 'نحلة', '🐝'),
-  Letter('ه', 'هدية', '🎁'),
-  Letter('و', 'وردة', '🌹'),
-  Letter('ي', 'يد', '✋'),
+// ===================== الصوت والحفظ =====================
+final FlutterTts _tts = FlutterTts();
+bool _ttsReady = false;
+
+Future<void> say(String text) async {
+  try {
+    if (!_ttsReady) {
+      await _tts.setLanguage('ar');
+      await _tts.setSpeechRate(0.4);
+      await _tts.setPitch(1.1);
+      _ttsReady = true;
+    }
+    await _tts.stop();
+    await _tts.speak(text);
+  } catch (_) {}
+}
+
+void stopSay() {
+  try {
+    _tts.stop();
+  } catch (_) {}
+}
+
+final stars = ValueNotifier<int>(0);
+
+Future<void> addStar() async {
+  stars.value++;
+  try {
+    final p = await SharedPreferences.getInstance();
+    await p.setInt('stars', stars.value);
+  } catch (_) {}
+}
+
+// ===================== البيانات =====================
+class Item {
+  final String sym, word, pic, say, ask;
+  final Color? color;
+  const Item(this.sym, this.word, this.pic, this.say, this.ask, [this.color]);
+}
+
+Item letter(String l, String name, String word, String pic) =>
+    Item(l, word, pic, '$name، $word', 'أين صورة حرف $name؟');
+
+final letterItems = <Item>[
+  letter('أ', 'ألف', 'أرنب', '🐰'),
+  letter('ب', 'باء', 'بطة', '🦆'),
+  letter('ت', 'تاء', 'تفاحة', '🍎'),
+  letter('ث', 'ثاء', 'ثعلب', '🦊'),
+  letter('ج', 'جيم', 'جمل', '🐫'),
+  letter('ح', 'حاء', 'حصان', '🐴'),
+  letter('خ', 'خاء', 'خروف', '🐑'),
+  letter('د', 'دال', 'دجاجة', '🐔'),
+  letter('ذ', 'ذال', 'ذرة', '🌽'),
+  letter('ر', 'راء', 'روبوت', '🤖'),
+  letter('ز', 'زاي', 'زرافة', '🦒'),
+  letter('س', 'سين', 'سمكة', '🐟'),
+  letter('ش', 'شين', 'شمس', '☀️'),
+  letter('ص', 'صاد', 'صاروخ', '🚀'),
+  letter('ض', 'ضاد', 'ضفدع', '🐸'),
+  letter('ط', 'طاء', 'طائرة', '✈️'),
+  letter('ظ', 'ظاء', 'ظرف', '✉️'),
+  letter('ع', 'عين', 'عنب', '🍇'),
+  letter('غ', 'غين', 'غزال', '🦌'),
+  letter('ف', 'فاء', 'فيل', '🐘'),
+  letter('ق', 'قاف', 'قمر', '🌙'),
+  letter('ك', 'كاف', 'كلب', '🐶'),
+  letter('ل', 'لام', 'ليمون', '🍋'),
+  letter('م', 'ميم', 'موز', '🍌'),
+  letter('ن', 'نون', 'نحلة', '🐝'),
+  letter('ه', 'هاء', 'هدية', '🎁'),
+  letter('و', 'واو', 'وردة', '🌹'),
+  letter('ي', 'ياء', 'يد', '✋'),
+];
+
+const _numNames = [
+  'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة',
+  'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'
+];
+const _numSyms = ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠'];
+const _numPics = ['🍎', '🐥', '🎈', '⭐', '🍓', '🐠', '🌸', '🚗', '🍪', '🦋'];
+
+String _rep(String e, int n) =>
+    List.generate(n, (i) => (i == 5 ? '\n' : '') + e).join();
+
+final numberItems = List<Item>.generate(
+  10,
+  (i) => Item(_numSyms[i], _numNames[i], _rep(_numPics[i], i + 1),
+      _numNames[i], 'أين الرقم ${_numNames[i]}؟'),
+);
+
+final colorItems = <Item>[
+  const Item('●', 'أحمر', '🍓', 'أحمر', 'أين اللون الأحمر؟', Colors.red),
+  const Item('●', 'أصفر', '🍌', 'أصفر', 'أين اللون الأصفر؟', Colors.amber),
+  const Item('●', 'أخضر', '🌳', 'أخضر', 'أين اللون الأخضر؟', Colors.green),
+  const Item('●', 'أزرق', '🌊', 'أزرق', 'أين اللون الأزرق؟', Colors.blue),
+  const Item('●', 'برتقالي', '🍊', 'برتقالي', 'أين اللون البرتقالي؟',
+      Colors.orange),
+  const Item('●', 'بنفسجي', '🍇', 'بنفسجي', 'أين اللون البنفسجي؟',
+      Colors.purple),
+  const Item('●', 'وردي', '🌸', 'وردي', 'أين اللون الوردي؟', Colors.pink),
+  const Item('●', 'بني', '🐻', 'بني', 'أين اللون البني؟', Colors.brown),
+];
+
+Item _animal(String w, String e) => Item(w, w, e, w, 'أين $w؟');
+
+final animalItems = <Item>[
+  _animal('فيل', '🐘'),
+  _animal('أسد', '🦁'),
+  _animal('قرد', '🐵'),
+  _animal('بقرة', '🐄'),
+  _animal('حصان', '🐴'),
+  _animal('خروف', '🐑'),
+  _animal('دجاجة', '🐔'),
+  _animal('قطة', '🐱'),
+  _animal('كلب', '🐶'),
+  _animal('أرنب', '🐰'),
+  _animal('بطة', '🦆'),
+  _animal('سمكة', '🐟'),
+];
+
+class Cat {
+  final String title, emoji;
+  final MaterialColor color;
+  final List<Item> items;
+  Cat(this.title, this.emoji, this.color, this.items);
+}
+
+final cats = <Cat>[
+  Cat('الحروف', '🔤', Colors.orange, letterItems),
+  Cat('الأرقام', '🔢', Colors.blue, numberItems),
+  Cat('الألوان', '🎨', Colors.pink, colorItems),
+  Cat('الحيوانات', '🦁', Colors.green, animalItems),
 ];
 
 class Medal {
@@ -50,7 +156,7 @@ const medals = [
   Medal(5, '🥉', 'مبتدئ'),
   Medal(15, '🥈', 'ماهر'),
   Medal(30, '🥇', 'بطل'),
-  Medal(60, '👑', 'ملك الحروف'),
+  Medal(60, '👑', 'ملك التعلّم'),
 ];
 
 const palette = <MaterialColor>[
@@ -64,34 +170,20 @@ const palette = <MaterialColor>[
 ];
 
 const bgTop = Color(0xFFFFF8E1);
-final stars = ValueNotifier<int>(0);
-final _r = Random();
-
-// ===================== دوال مساعدة =====================
-void go(BuildContext context, Widget page) =>
-    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
-
-void addStar() => stars.value++;
-
-void say(String text) {
-  // اربطها بـ flutter_tts عند الحاجة
-}
-
-void stopSay() {}
 
 // ===================== التطبيق =====================
 class App extends StatelessWidget {
   const App({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: 'حروفي',
-    locale: const Locale('ar'),
-    builder: (c, child) =>
-        Directionality(textDirection: TextDirection.rtl, child: child!),
-    theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.deepPurple),
-    home: const Home(),
-  );
+        debugShowCheckedModeBanner: false,
+        title: 'حروفي',
+        locale: const Locale('ar'),
+        builder: (c, child) =>
+            Directionality(textDirection: TextDirection.rtl, child: child!),
+        theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.deepPurple),
+        home: const Home(),
+      );
 }
 
 // ===================== عناصر مشتركة =====================
@@ -100,17 +192,17 @@ class Bg extends StatelessWidget {
   const Bg({super.key, required this.child});
   @override
   Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    height: double.infinity,
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [bgTop, Color(0xFFFCE4EC), Color(0xFFE1F5FE)],
-      ),
-    ),
-    child: child,
-  );
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [bgTop, Color(0xFFFCE4EC), Color(0xFFE1F5FE)],
+          ),
+        ),
+        child: child,
+      );
 }
 
 class Bounce extends StatefulWidget {
@@ -123,9 +215,8 @@ class Bounce extends StatefulWidget {
 
 class _BounceState extends State<Bounce> with SingleTickerProviderStateMixin {
   late final AnimationController c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  )..repeat(reverse: true);
+      vsync: this, duration: const Duration(milliseconds: 1100))
+    ..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -135,88 +226,80 @@ class _BounceState extends State<Bounce> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: c,
-    builder: (_, child) => Transform.translate(
-      offset: Offset(0, -widget.amount * Curves.easeInOut.transform(c.value)),
-      child: child,
-    ),
-    child: widget.child,
-  );
+        animation: c,
+        builder: (_, child) => Transform.translate(
+            offset: Offset(0, -widget.amount * Curves.easeInOut.transform(c.value)),
+            child: child),
+        child: widget.child,
+      );
 }
 
 class MenuCard extends StatelessWidget {
   final String title, emoji;
   final Color color;
   final VoidCallback onTap;
-  const MenuCard({
-    super.key,
-    required this.title,
-    required this.emoji,
-    required this.color,
-    required this.onTap,
-  });
+  const MenuCard(
+      {super.key,
+      required this.title,
+      required this.emoji,
+      required this.color,
+      required this.onTap});
 
   @override
   Widget build(BuildContext context) => Center(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
-        child: Material(
-          color: color,
-          elevation: 6,
-          shadowColor: color.withValues(alpha: .5),
-          borderRadius: BorderRadius.circular(32),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(32),
-            onTap: onTap,
-            child: Container(
-              height: 92,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Row(
-                children: [
-                  Text(emoji, style: const TextStyle(fontSize: 44)),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 7),
+            child: Material(
+              color: color,
+              elevation: 6,
+              shadowColor: color.withValues(alpha: .5),
+              borderRadius: BorderRadius.circular(32),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(32),
+                onTap: onTap,
+                child: Container(
+                  height: 86,
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    children: [
+                      Text(emoji, style: const TextStyle(fontSize: 42)),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Text(title,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold)),
                       ),
-                    ),
+                      const Icon(Icons.arrow_forward_rounded,
+                          color: Colors.white, size: 30),
+                    ],
                   ),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.white,
-                    size: 30,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 Widget starChip() => ValueListenableBuilder<int>(
-  valueListenable: stars,
-  builder: (_, v, __) => Container(
-    margin: const EdgeInsets.all(8),
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-    decoration: BoxDecoration(
-      color: Colors.amber.shade100,
-      borderRadius: BorderRadius.circular(30),
-    ),
-    child: Text(
-      '⭐ $v',
-      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-    ),
-  ),
-);
+      valueListenable: stars,
+      builder: (_, v, __) => Container(
+        margin: const EdgeInsets.all(8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        decoration: BoxDecoration(
+            color: Colors.amber.shade100,
+            borderRadius: BorderRadius.circular(30)),
+        child: Text('⭐ $v',
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+      ),
+    );
+
+void go(BuildContext c, Widget p) =>
+    Navigator.push(c, MaterialPageRoute(builder: (_) => p));
 
 // ===================== الرئيسية =====================
 class Home extends StatelessWidget {
@@ -224,83 +307,107 @@ class Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: Bg(
-      child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Bounce(
-                  child: Text('🐻', style: TextStyle(fontSize: 110)),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 22,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: .08),
-                        blurRadius: 12,
+        body: Bg(
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Bounce(
+                      child: GestureDetector(
+                        onTap: () => say('أهلاً يا بطل! هيا نتعلّم'),
+                        child:
+                            const Text('🐻', style: TextStyle(fontSize: 100)),
                       ),
-                    ],
-                  ),
-                  child: const Text(
-                    'أهلاً يا بطل! هيا نتعلّم 👋',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.deepPurple,
                     ),
-                  ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 22, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.black.withValues(alpha: .08),
+                              blurRadius: 12)
+                        ],
+                      ),
+                      child: const Text('أهلاً يا بطل! هيا نتعلّم 👋',
+                          style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.deepPurple)),
+                    ),
+                    const Text('حروفي',
+                        style: TextStyle(
+                            fontSize: 60,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.deepPurple,
+                            height: 1.3)),
+                    MenuCard(
+                        title: 'تعلّم',
+                        emoji: '📖',
+                        color: Colors.orange,
+                        onTap: () => go(context, const PickPage(learn: true))),
+                    MenuCard(
+                        title: 'ألعاب',
+                        emoji: '🎈',
+                        color: Colors.green,
+                        onTap: () => go(context, const GamesPage())),
+                    MenuCard(
+                        title: 'نجومي',
+                        emoji: '🏅',
+                        color: Colors.purple,
+                        onTap: () => go(context, const RewardsPage())),
+                    starChip(),
+                  ],
                 ),
-                const SizedBox(height: 6),
-                const Text(
-                  'حروفي',
-                  style: TextStyle(
-                    fontSize: 64,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.deepPurple,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                MenuCard(
-                  title: 'تعلّم الحروف',
-                  emoji: '📖',
-                  color: Colors.orange,
-                  onTap: () => go(context, const LearnPage()),
-                ),
-                MenuCard(
-                  title: 'هيا نلعب',
-                  emoji: '🎈',
-                  color: Colors.green,
-                  onTap: () => go(context, const GamesPage()),
-                ),
-                MenuCard(
-                  title: 'نجومي',
-                  emoji: '🏅',
-                  color: Colors.purple,
-                  onTap: () => go(context, const RewardsPage()),
-                ),
-                const SizedBox(height: 8),
-                starChip(),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
-// ===================== تعلّم الحروف =====================
+// ===================== اختيار القسم =====================
+class PickPage extends StatelessWidget {
+  final bool learn;
+  const PickPage({super.key, required this.learn});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+            backgroundColor: bgTop,
+            centerTitle: true,
+            title: Text(learn ? 'ماذا نتعلّم؟' : 'ماذا نلعب؟')),
+        body: Bg(
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: cats
+                      .map((c) => MenuCard(
+                            title: c.title,
+                            emoji: c.emoji,
+                            color: c.color.shade400,
+                            onTap: () => go(context,
+                                learn ? LearnPage(cat: c) : QuizPage(cat: c)),
+                          ))
+                      .toList(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+// ===================== التعلّم =====================
 class LearnPage extends StatefulWidget {
-  const LearnPage({super.key});
+  final Cat cat;
+  const LearnPage({super.key, required this.cat});
   @override
   State<LearnPage> createState() => _LearnPageState();
 }
@@ -309,43 +416,50 @@ class _LearnPageState extends State<LearnPage> {
   final pc = PageController();
   int cur = 0;
 
-  void move(int d) {
-    final t = cur + d;
-    if (t < 0 || t >= letters.length) return;
-    pc.animateToPage(
-      t,
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOutCubic,
-    );
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) say(widget.cat.items[0].say);
+    });
   }
-
-  Widget round(IconData icon, VoidCallback onTap, Color c) => ElevatedButton(
-    onPressed: onTap,
-    style: ElevatedButton.styleFrom(
-      shape: const CircleBorder(),
-      padding: const EdgeInsets.all(20),
-      backgroundColor: c,
-      foregroundColor: Colors.white,
-      elevation: 5,
-    ),
-    child: Icon(icon, size: 38),
-  );
 
   @override
   void dispose() {
     pc.dispose();
+    stopSay();
     super.dispose();
   }
 
+  void step(int d) {
+    final t = cur + d;
+    if (t < 0 || t >= widget.cat.items.length) return;
+    pc.animateToPage(t,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic);
+  }
+
+  Widget round(IconData icon, VoidCallback onTap, Color c) => ElevatedButton(
+        onPressed: onTap,
+        style: ElevatedButton.styleFrom(
+          shape: const CircleBorder(),
+          padding: const EdgeInsets.all(20),
+          backgroundColor: c,
+          foregroundColor: Colors.white,
+          elevation: 5,
+        ),
+        child: Icon(icon, size: 38),
+      );
+
   @override
   Widget build(BuildContext context) {
-    final c = palette[cur % palette.length];
+    final items = widget.cat.items;
+    final c = widget.cat.color;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: bgTop,
-        centerTitle: true,
-        title: const Text('تعلّم الحروف'),
-      ),
+          backgroundColor: bgTop,
+          centerTitle: true,
+          title: Text(widget.cat.title)),
       body: Bg(
         child: SafeArea(
           child: Column(
@@ -353,29 +467,28 @@ class _LearnPageState extends State<LearnPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
                 child: LinearProgressIndicator(
-                  value: (cur + 1) / letters.length,
+                  value: (cur + 1) / items.length,
                   minHeight: 12,
                   borderRadius: BorderRadius.circular(8),
                   color: c,
                   backgroundColor: Colors.white,
                 ),
               ),
-              Text(
-                '${cur + 1} / ${letters.length}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              Text('${cur + 1} / ${items.length}',
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold)),
               Expanded(
                 child: PageView.builder(
                   controller: pc,
-                  itemCount: letters.length,
-                  onPageChanged: (i) => setState(() => cur = i),
-                  itemBuilder: (_, i) => LetterCard(
-                    letter: letters[i],
-                    color: palette[i % palette.length],
-                  ),
+                  itemCount: items.length,
+                  onPageChanged: (i) {
+                    setState(() => cur = i);
+                    say(items[i].say);
+                  },
+                  itemBuilder: (_, i) => ItemCard(
+                      item: items[i],
+                      color: c,
+                      onTap: () => say(items[i].say)),
                 ),
               ),
               Padding(
@@ -383,12 +496,9 @@ class _LearnPageState extends State<LearnPage> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    round(
-                      Icons.arrow_back_rounded,
-                      () => move(-1),
-                      Colors.blueGrey,
-                    ),
-                    round(Icons.arrow_forward_rounded, () => move(1), c),
+                    round(Icons.arrow_back_rounded, () => step(-1),
+                        Colors.blueGrey),
+                    round(Icons.arrow_forward_rounded, () => step(1), c),
                   ],
                 ),
               ),
@@ -400,19 +510,24 @@ class _LearnPageState extends State<LearnPage> {
   }
 }
 
-class LetterCard extends StatefulWidget {
-  final Letter letter;
+class ItemCard extends StatefulWidget {
+  final Item item;
   final MaterialColor color;
-  const LetterCard({super.key, required this.letter, required this.color});
+  final VoidCallback onTap;
+  const ItemCard(
+      {super.key,
+      required this.item,
+      required this.color,
+      required this.onTap});
   @override
-  State<LetterCard> createState() => _LetterCardState();
+  State<ItemCard> createState() => _ItemCardState();
 }
 
-class _LetterCardState extends State<LetterCard> {
+class _ItemCardState extends State<ItemCard> {
   double scale = 1;
 
   Future<void> pop() async {
-    say('${widget.letter.l} ${widget.letter.word}');
+    widget.onTap();
     setState(() => scale = 1.3);
     await Future.delayed(const Duration(milliseconds: 180));
     if (mounted) setState(() => scale = 1);
@@ -421,7 +536,7 @@ class _LetterCardState extends State<LetterCard> {
   @override
   Widget build(BuildContext context) {
     final c = widget.color;
-    final x = widget.letter;
+    final x = widget.item;
     return GestureDetector(
       onTap: pop,
       child: Container(
@@ -432,10 +547,9 @@ class _LetterCardState extends State<LetterCard> {
           border: Border.all(color: c.shade200, width: 6),
           boxShadow: [
             BoxShadow(
-              color: c.withValues(alpha: .35),
-              blurRadius: 30,
-              offset: const Offset(0, 12),
-            ),
+                color: c.withValues(alpha: .35),
+                blurRadius: 30,
+                offset: const Offset(0, 12))
           ],
         ),
         child: Center(
@@ -445,45 +559,37 @@ class _LetterCardState extends State<LetterCard> {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  Text(
-                    x.l,
-                    style: TextStyle(
-                      fontSize: 150,
-                      fontWeight: FontWeight.w900,
-                      color: c.shade600,
-                      height: 1.1,
-                    ),
-                  ),
+                  Text(x.sym,
+                      style: TextStyle(
+                          fontSize: x.sym.length > 2 ? 80 : 150,
+                          fontWeight: FontWeight.w900,
+                          color: x.color ?? c.shade600,
+                          height: 1.1)),
                   AnimatedScale(
                     scale: scale,
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.elasticOut,
-                    child: Text(x.emoji, style: const TextStyle(fontSize: 100)),
+                    child: Text(x.pic,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 90)),
                   ),
                   const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 30,
-                      vertical: 8,
+                  if (x.sym != x.word)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 30, vertical: 8),
+                      decoration: BoxDecoration(
+                          color: c.shade50,
+                          borderRadius: BorderRadius.circular(30)),
+                      child: Text(x.word,
+                          style: TextStyle(
+                              fontSize: 40,
+                              fontWeight: FontWeight.bold,
+                              color: c.shade800)),
                     ),
-                    decoration: BoxDecoration(
-                      color: c.shade50,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: Text(
-                      x.word,
-                      style: TextStyle(
-                        fontSize: 40,
-                        fontWeight: FontWeight.bold,
-                        color: c.shade800,
-                      ),
-                    ),
-                  ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'المسي الصورة 👆',
-                    style: TextStyle(fontSize: 18, color: Colors.grey),
-                  ),
+                  const Text('المسي الصورة لتسمعي 🔊',
+                      style: TextStyle(fontSize: 18, color: Colors.grey)),
                 ],
               ),
             ),
@@ -494,255 +600,651 @@ class _LetterCardState extends State<LetterCard> {
   }
 }
 
+// ===================== اللعبة (اختر الصورة) =====================
+class QuizPage extends StatefulWidget {
+  final Cat cat;
+  const QuizPage({super.key, required this.cat});
+  @override
+  State<QuizPage> createState() => _QuizPageState();
+}
+
+class _QuizPageState extends State<QuizPage>
+    with SingleTickerProviderStateMixin {
+  static const total = 10;
+  final r = Random();
+  late final AnimationController shake = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 400));
+  late Item target;
+  late List<Item> options;
+  int round = 0, score = 0;
+  Item? chosen;
+  bool locked = false, missed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    newRound();
+    askLater();
+  }
+
+  @override
+  void dispose() {
+    shake.dispose();
+    stopSay();
+    super.dispose();
+  }
+
+  void askLater() {
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (mounted && round < total) say(target.ask);
+    });
+  }
+
+  void newRound() {
+    final all = [...widget.cat.items]..shuffle(r);
+    options = all.take(3).toList();
+    target = options[r.nextInt(3)];
+    chosen = null;
+    locked = false;
+    missed = false;
+  }
+
+  Future<void> pick(Item x) async {
+    if (locked) return;
+    setState(() {
+      chosen = x;
+      locked = true;
+    });
+    if (x == target) {
+      say('أحسنت');
+      if (!missed) {
+        score++;
+        addStar();
+      }
+      await Future.delayed(const Duration(milliseconds: 1300));
+      if (!mounted) return;
+      setState(() {
+        round++;
+        if (round < total) newRound();
+      });
+      if (round >= total) {
+        say('أحسنت يا بطل');
+      } else {
+        askLater();
+      }
+    } else {
+      missed = true;
+      say('حاول مرة ثانية');
+      shake.forward(from: 0);
+      await Future.delayed(const Duration(milliseconds: 1000));
+      if (!mounted) return;
+      setState(() {
+        chosen = null;
+        locked = false;
+      });
+    }
+  }
+
+  Widget tile(Item o) {
+    final isChosen = chosen == o;
+    final correct = isChosen && o == target;
+    final wrong = isChosen && o != target;
+    final bg = correct
+        ? Colors.green.shade100
+        : wrong
+            ? Colors.red.shade100
+            : Colors.white;
+    final border = correct
+        ? Colors.green
+        : wrong
+            ? Colors.red
+            : Colors.blue.shade200;
+    return AnimatedBuilder(
+      animation: shake,
+      builder: (_, child) => Transform.translate(
+          offset: Offset(wrong ? sin(shake.value * pi * 6) * 10 : 0, 0),
+          child: child),
+      child: AnimatedScale(
+        scale: correct ? 1.15 : 1,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutBack,
+        child: GestureDetector(
+          onTap: () => pick(o),
+          child: Container(
+            width: 104,
+            height: 104,
+            padding: const EdgeInsets.all(8),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: border, width: 4),
+              boxShadow: [
+                BoxShadow(
+                    color: Colors.black.withValues(alpha: .08),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5))
+              ],
+            ),
+            child: FittedBox(
+              child: Text(o.pic,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 56)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget result() => Scaffold(
+        body: Bg(
+          child: SafeArea(
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Bounce(
+                      child: Text('🏆', style: TextStyle(fontSize: 120))),
+                  const Text('أحسنت يا بطل!',
+                      style: TextStyle(
+                          fontSize: 40,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.deepPurple)),
+                  const SizedBox(height: 8),
+                  Text('جمعت ⭐ $score من $total',
+                      style: const TextStyle(
+                          fontSize: 26, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 24),
+                  MenuCard(
+                      title: 'العب مرة ثانية',
+                      emoji: '🔄',
+                      color: Colors.green,
+                      onTap: () {
+                        setState(() {
+                          round = 0;
+                          score = 0;
+                          newRound();
+                        });
+                        askLater();
+                      }),
+                  MenuCard(
+                      title: 'الرئيسية',
+                      emoji: '🏠',
+                      color: Colors.orange,
+                      onTap: () =>
+                          Navigator.popUntil(context, (route) => route.isFirst)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    if (round >= total) return result();
+    final msg = chosen == null
+        ? 'اسمعي ثم اختاري الصورة الصحيحة'
+        : (chosen == target ? '🎉 أحسنت يا بطل!' : '🙂 حاول مرة ثانية');
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: bgTop,
+        centerTitle: true,
+        title: Text(widget.cat.title),
+        actions: [starChip()],
+      ),
+      body: Bg(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                LinearProgressIndicator(
+                  value: round / total,
+                  minHeight: 12,
+                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.green,
+                  backgroundColor: Colors.white,
+                ),
+                const Spacer(),
+                GestureDetector(
+                  onTap: () => say(target.ask),
+                  child: Container(
+                    width: 170,
+                    height: 170,
+                    padding: const EdgeInsets.all(16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                            color: Colors.deepOrange.withValues(alpha: .25),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10))
+                      ],
+                    ),
+                    child: FittedBox(
+                      child: Text(target.sym,
+                          style: TextStyle(
+                              fontSize: 110,
+                              fontWeight: FontWeight.w900,
+                              color: target.color ?? Colors.deepOrange,
+                              height: 1.2)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text('اضغطي على الدائرة لتسمعي السؤال 🔊',
+                    style: TextStyle(fontSize: 16, color: Colors.grey)),
+                const SizedBox(height: 10),
+                Text(msg,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 26, fontWeight: FontWeight.bold)),
+                const Spacer(),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 14,
+                  runSpacing: 14,
+                  children: options.map(tile).toList(),
+                ),
+                const Spacer(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ===================== ارسم الحرف =====================
+class Pen extends CustomPainter {
+  final List<List<Offset>> strokes;
+  Pen(this.strokes);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var si = 0; si < strokes.length; si++) {
+      final s = strokes[si];
+      final color = palette[si % palette.length].shade400;
+      if (s.length == 1) {
+        canvas.drawCircle(s.first, 8, Paint()..color = color);
+        continue;
+      }
+      final path = Path()..moveTo(s.first.dx, s.first.dy);
+      for (final o in s.skip(1)) {
+        path.lineTo(o.dx, o.dy);
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..strokeWidth = 16
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant Pen old) => true;
+}
+
+class DrawPage extends StatefulWidget {
+  const DrawPage({super.key});
+  @override
+  State<DrawPage> createState() => _DrawPageState();
+}
+
+class _DrawPageState extends State<DrawPage> {
+  final items = letterItems;
+  int i = 0;
+  final List<List<Offset>> strokes = [];
+
+  String get name => items[i].say.split('،').first;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) say('ارسم حرف $name');
+    });
+  }
+
+  @override
+  void dispose() {
+    stopSay();
+    super.dispose();
+  }
+
+  void next() {
+    setState(() {
+      i = (i + 1) % items.length;
+      strokes.clear();
+    });
+    say('ارسم حرف $name');
+  }
+
+  void done() {
+    addStar();
+    say('أحسنت');
+    Future.delayed(const Duration(milliseconds: 1300), () {
+      if (mounted) next();
+    });
+  }
+
+  Widget btn(String t, Color c, VoidCallback f) => Expanded(
+        child: ElevatedButton(
+          onPressed: f,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: c,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          ),
+          child: Text(t,
+              style:
+                  const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          backgroundColor: bgTop,
+          centerTitle: true,
+          title: const Text('ارسم الحرف'),
+          actions: [starChip()],
+        ),
+        body: Bg(
+          child: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: () => say(name),
+                  child: Text('ارسم حرف $name ✏️',
+                      style: const TextStyle(
+                          fontSize: 26, fontWeight: FontWeight.bold)),
+                ),
+                Expanded(
+                  child: Container(
+                    margin: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(color: Colors.orange.shade200, width: 5),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(26),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Center(
+                            child: FittedBox(
+                              child: Padding(
+                                padding: const EdgeInsets.all(30),
+                                child: Text(items[i].sym,
+                                    style: TextStyle(
+                                        fontSize: 300,
+                                        fontWeight: FontWeight.w900,
+                                        color: Colors.grey.shade300)),
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onPanStart: (d) =>
+                                setState(() => strokes.add([d.localPosition])),
+                            onPanUpdate: (d) => setState(
+                                () => strokes.last.add(d.localPosition)),
+                            child: CustomPaint(painter: Pen(strokes)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+                  child: Row(
+                    children: [
+                      btn('مسح 🧽', Colors.blueGrey,
+                          () => setState(() => strokes.clear())),
+                      const SizedBox(width: 12),
+                      btn('تمّ ✅', Colors.green, done),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
 // ===================== نجومي =====================
 class RewardsPage extends StatelessWidget {
   const RewardsPage({super.key});
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      backgroundColor: bgTop,
-      centerTitle: true,
-      title: const Text('نجومي'),
-    ),
-    body: Bg(
-      child: SafeArea(
-        child: ValueListenableBuilder<int>(
-          valueListenable: stars,
-          builder: (_, v, __) {
-            final next = medals.where((m) => v < m.need).toList();
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  const Bounce(
-                    child: Text('⭐', style: TextStyle(fontSize: 90)),
-                  ),
-                  Text(
-                    '$v',
-                    style: const TextStyle(
-                      fontSize: 60,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (next.isEmpty)
-                    const Text(
-                      'أنت ملك الحروف! 👑',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    )
-                  else ...[
-                    Text(
-                      'باقي ${next.first.need - v} نجوم لتحصل على ${next.first.icon}',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    LinearProgressIndicator(
-                      value: (v / next.first.need).clamp(0.0, 1.0),
-                      minHeight: 14,
-                      borderRadius: BorderRadius.circular(8),
-                      color: Colors.amber,
-                      backgroundColor: Colors.white,
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 14,
-                    runSpacing: 14,
-                    children: medals.map((m) {
-                      final got = v >= m.need;
-                      return Opacity(
-                        opacity: got ? 1 : .4,
-                        child: Container(
-                          width: 150,
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: got ? Colors.amber.shade100 : Colors.white,
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: Colors.amber.shade300,
-                              width: 3,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                got ? m.icon : '🔒',
-                                style: const TextStyle(fontSize: 50),
-                              ),
-                              Text(
-                                m.name,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text('${m.need} ⭐'),
-                            ],
-                          ),
+        appBar: AppBar(
+            backgroundColor: bgTop,
+            centerTitle: true,
+            title: const Text('نجومي')),
+        body: Bg(
+          child: SafeArea(
+            child: ValueListenableBuilder<int>(
+              valueListenable: stars,
+              builder: (_, v, __) {
+                final next = medals.where((m) => v < m.need).toList();
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      const Bounce(
+                          child: Text('⭐', style: TextStyle(fontSize: 90))),
+                      Text('$v',
+                          style: const TextStyle(
+                              fontSize: 60, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 8),
+                      if (next.isEmpty)
+                        const Text('أنت ملك التعلّم! 👑',
+                            style: TextStyle(
+                                fontSize: 24, fontWeight: FontWeight.bold))
+                      else ...[
+                        Text(
+                            'باقي ${next.first.need - v} نجوم لتحصل على ${next.first.icon}',
+                            style: const TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 10),
+                        LinearProgressIndicator(
+                          value: v / next.first.need,
+                          minHeight: 14,
+                          borderRadius: BorderRadius.circular(8),
+                          color: Colors.amber,
+                          backgroundColor: Colors.white,
                         ),
-                      );
-                    }).toList(),
+                      ],
+                      const SizedBox(height: 24),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 14,
+                        runSpacing: 14,
+                        children: medals.map((m) {
+                          final got = v >= m.need;
+                          return Opacity(
+                            opacity: got ? 1 : .4,
+                            child: Container(
+                              width: 150,
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color:
+                                    got ? Colors.amber.shade100 : Colors.white,
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(
+                                    color: Colors.amber.shade300, width: 3),
+                              ),
+                              child: Column(
+                                children: [
+                                  Text(got ? m.icon : '🔒',
+                                      style: const TextStyle(fontSize: 50)),
+                                  Text(m.name,
+                                      style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold)),
+                                  Text('${m.need} ⭐'),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            );
-          },
+                );
+              },
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
-// ===================== قائمة الألعاب =====================
+// ==================================================================
+// ===================== الألعاب الجديدة =============================
+// ==================================================================
+
+final _r = Random();
+
+// ---------- قائمة الألعاب ----------
 class GamesPage extends StatelessWidget {
   const GamesPage({super.key});
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      backgroundColor: bgTop,
-      centerTitle: true,
-      title: const Text('ألعاب'),
-      actions: [starChip()],
-    ),
-    body: Bg(
-      child: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              const SizedBox(height: 8),
-              MenuCard(
-                title: 'اختر الصورة',
-                emoji: '🖼️',
-                color: Colors.green,
-                onTap: () => go(context, const PickPage(learn: false)),
+        appBar: AppBar(
+          backgroundColor: bgTop,
+          centerTitle: true,
+          title: const Text('ألعاب'),
+          actions: [starChip()],
+        ),
+        body: Bg(
+          child: SafeArea(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 8),
+                  MenuCard(
+                      title: 'اختر الصورة',
+                      emoji: '🖼️',
+                      color: Colors.green,
+                      onTap: () => go(context, PickPage(learn: false))),
+                  MenuCard(
+                      title: 'ارسم الحرف',
+                      emoji: '✏️',
+                      color: Colors.blue,
+                      onTap: () => go(context, const DrawPage())),
+                  MenuCard(
+                      title: 'بالونات',
+                      emoji: '🎈',
+                      color: Colors.red,
+                      onTap: () => go(context, const BalloonPage())),
+                  MenuCard(
+                      title: 'لعبة الذاكرة',
+                      emoji: '🧠',
+                      color: Colors.purple,
+                      onTap: () => go(context, const MemoryPage())),
+                  MenuCard(
+                      title: 'كم عددهم؟',
+                      emoji: '🔢',
+                      color: Colors.teal,
+                      onTap: () => go(context, const CountPage())),
+                  MenuCard(
+                      title: 'من المختلف؟',
+                      emoji: '🕵️',
+                      color: Colors.orange,
+                      onTap: () => go(context, const OddPage())),
+                  MenuCard(
+                      title: 'استمع واختر',
+                      emoji: '👂',
+                      color: Colors.indigo,
+                      onTap: () => go(context, const ListenPage())),
+                  MenuCard(
+                      title: 'رتّب الأرقام',
+                      emoji: '🧩',
+                      color: Colors.pink,
+                      onTap: () => go(context, const OrderPage())),
+                  const SizedBox(height: 16),
+                ],
               ),
-              MenuCard(
-                title: 'ارسم الحرف',
-                emoji: '✏️',
-                color: Colors.blue,
-                onTap: () => go(context, const DrawPage()),
-              ),
-              MenuCard(
-                title: 'بالونات',
-                emoji: '🎈',
-                color: Colors.red,
-                onTap: () => go(context, const BalloonPage()),
-              ),
-              MenuCard(
-                title: 'لعبة الذاكرة',
-                emoji: '🧠',
-                color: Colors.purple,
-                onTap: () => go(context, const MemoryPage()),
-              ),
-              MenuCard(
-                title: 'كم عددهم؟',
-                emoji: '🔢',
-                color: Colors.teal,
-                onTap: () => go(context, const CountPage()),
-              ),
-              MenuCard(
-                title: 'من المختلف؟',
-                emoji: '🕵️',
-                color: Colors.orange,
-                onTap: () => go(context, const OddPage()),
-              ),
-              MenuCard(
-                title: 'استمع واختر',
-                emoji: '👂',
-                color: Colors.indigo,
-                onTap: () => go(context, const ListenPage()),
-              ),
-              MenuCard(
-                title: 'رتّب الأرقام',
-                emoji: '🧩',
-                color: Colors.pink,
-                onTap: () => go(context, const OrderPage()),
-              ),
-              const SizedBox(height: 16),
-            ],
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
-// ===================== شاشة النتيجة المشتركة =====================
+// ---------- شاشة النتيجة المشتركة ----------
 class ResultView extends StatelessWidget {
   final int score, total;
   final String? line;
   final String againText;
   final VoidCallback again;
-  const ResultView({
-    super.key,
-    required this.score,
-    required this.total,
-    required this.again,
-    this.line,
-    this.againText = 'العب مرة ثانية',
-  });
+  const ResultView(
+      {super.key,
+      required this.score,
+      required this.total,
+      required this.again,
+      this.line,
+      this.againText = 'العب مرة ثانية'});
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: Bg(
-      child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Bounce(
-                  child: Text('🏆', style: TextStyle(fontSize: 120)),
+        body: Bg(
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Bounce(
+                        child: Text('🏆', style: TextStyle(fontSize: 120))),
+                    const Text('أحسنت يا بطل!',
+                        style: TextStyle(
+                            fontSize: 40,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.deepPurple)),
+                    const SizedBox(height: 8),
+                    Text(line ?? 'جمعت ⭐ $score من $total',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 26, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 24),
+                    MenuCard(
+                        title: againText,
+                        emoji: '🔄',
+                        color: Colors.green,
+                        onTap: again),
+                    MenuCard(
+                        title: 'الألعاب',
+                        emoji: '🏠',
+                        color: Colors.orange,
+                        onTap: () => Navigator.pop(context)),
+                  ],
                 ),
-                const Text(
-                  'أحسنت يا بطل!',
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.deepPurple,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  line ?? 'جمعت ⭐ $score من $total',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                MenuCard(
-                  title: againText,
-                  emoji: '🔄',
-                  color: Colors.green,
-                  onTap: again,
-                ),
-                MenuCard(
-                  title: 'الألعاب',
-                  emoji: '🏠',
-                  color: Colors.orange,
-                  onTap: () => Navigator.pop(context),
-                ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
-// ===================== قالب الأسئلة المشترك =====================
+// ---------- قالب الأسئلة المشترك (3 ألعاب تستخدمه) ----------
 class Q {
   final String say;
   final String hint;
@@ -756,12 +1258,8 @@ class QuizShell extends StatefulWidget {
   final String title;
   final int total;
   final Q Function() make;
-  const QuizShell({
-    super.key,
-    required this.title,
-    required this.make,
-    this.total = 8,
-  });
+  const QuizShell(
+      {super.key, required this.title, required this.make, this.total = 8});
   @override
   State<QuizShell> createState() => _QuizShellState();
 }
@@ -769,9 +1267,7 @@ class QuizShell extends StatefulWidget {
 class _QuizShellState extends State<QuizShell>
     with SingleTickerProviderStateMixin {
   late final AnimationController shake = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 400),
-  );
+      vsync: this, duration: const Duration(milliseconds: 400));
   late Q q;
   int round = 0, score = 0;
   int? chosen;
@@ -809,7 +1305,7 @@ class _QuizShellState extends State<QuizShell>
         score++;
         addStar();
       }
-      await Future.delayed(const Duration(milliseconds: 1200));
+      await Future.delayed(const Duration(milliseconds: 1300));
       if (!mounted) return;
       setState(() {
         round++;
@@ -829,7 +1325,7 @@ class _QuizShellState extends State<QuizShell>
       missed = true;
       say('حاول مرة ثانية');
       shake.forward(from: 0);
-      await Future.delayed(const Duration(milliseconds: 900));
+      await Future.delayed(const Duration(milliseconds: 1000));
       if (!mounted) return;
       setState(() {
         chosen = null;
@@ -845,19 +1341,18 @@ class _QuizShellState extends State<QuizShell>
     final bg = correct
         ? Colors.green.shade100
         : wrong
-        ? Colors.red.shade100
-        : Colors.white;
+            ? Colors.red.shade100
+            : Colors.white;
     final border = correct
         ? Colors.green
         : wrong
-        ? Colors.red
-        : Colors.blue.shade200;
+            ? Colors.red
+            : Colors.blue.shade200;
     return AnimatedBuilder(
       animation: shake,
       builder: (_, child) => Transform.translate(
-        offset: Offset(wrong ? sin(shake.value * pi * 6) * 10 : 0, 0),
-        child: child,
-      ),
+          offset: Offset(wrong ? sin(shake.value * pi * 6) * 10 : 0, 0),
+          child: child),
       child: AnimatedScale(
         scale: correct ? 1.15 : 1,
         duration: const Duration(milliseconds: 300),
@@ -865,8 +1360,9 @@ class _QuizShellState extends State<QuizShell>
         child: GestureDetector(
           onTap: () => pick(i),
           child: Container(
-            width: 110,
-            height: 110,
+            width: 104,
+            height: 104,
+            padding: const EdgeInsets.all(10),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: bg,
@@ -874,15 +1370,16 @@ class _QuizShellState extends State<QuizShell>
               border: Border.all(color: border, width: 4),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: .08),
-                  blurRadius: 10,
-                  offset: const Offset(0, 5),
-                ),
+                    color: Colors.black.withValues(alpha: .08),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5))
               ],
             ),
-            child: Text(
-              q.opts[i],
-              style: const TextStyle(fontSize: 44, fontWeight: FontWeight.bold),
+            child: FittedBox(
+              child: Text(q.opts[i],
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 56, fontWeight: FontWeight.w900)),
             ),
           ),
         ),
@@ -900,16 +1397,18 @@ class _QuizShellState extends State<QuizShell>
           setState(() {
             round = 0;
             score = 0;
+            q = widget.make();
             chosen = null;
             locked = false;
             missed = false;
-            q = widget.make();
           });
           askLater();
         },
       );
     }
-
+    final msg = chosen == null
+        ? q.hint
+        : (chosen == q.answer ? '🎉 أحسنت يا بطل!' : '🙂 حاول مرة ثانية');
     return Scaffold(
       appBar: AppBar(
         backgroundColor: bgTop,
@@ -927,20 +1426,37 @@ class _QuizShellState extends State<QuizShell>
                   value: round / widget.total,
                   minHeight: 12,
                   borderRadius: BorderRadius.circular(8),
-                  color: Colors.deepPurple,
+                  color: Colors.green,
                   backgroundColor: Colors.white,
                 ),
                 const Spacer(),
-                q.top,
-                const SizedBox(height: 16),
-                Text(
-                  q.hint,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                GestureDetector(
+                  onTap: () => say(q.say),
+                  child: Container(
+                    width: double.infinity,
+                    constraints: const BoxConstraints(minHeight: 160),
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(36),
+                      boxShadow: [
+                        BoxShadow(
+                            color: Colors.deepPurple.withValues(alpha: .2),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10))
+                      ],
+                    ),
+                    child: Center(child: FittedBox(child: q.top)),
                   ),
                 ),
+                const SizedBox(height: 8),
+                const Text('اضغطي على المربع لتسمعي السؤال 🔊',
+                    style: TextStyle(fontSize: 16, color: Colors.grey)),
+                const SizedBox(height: 8),
+                Text(msg,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 26, fontWeight: FontWeight.bold)),
                 const Spacer(),
                 Wrap(
                   alignment: WrapAlignment.center,
@@ -958,271 +1474,288 @@ class _QuizShellState extends State<QuizShell>
   }
 }
 
-// ===================== الألعاب (نسخ جاهزة للتشغيل) =====================
-class PickPage extends StatelessWidget {
-  final bool learn;
-  const PickPage({super.key, this.learn = false});
-
-  @override
-  Widget build(BuildContext context) => QuizShell(
-    title: 'اختر الصورة',
-    make: () {
-      final sample = ([...letters]..shuffle(_r)).take(3).toList();
-      final ans = _r.nextInt(3);
-      final target = sample[ans];
-      return Q(
-        'أين صورة حرف ${target.l}',
-        'أين صورة حرف ${target.l}؟',
-        Text(
-          target.l,
-          style: const TextStyle(
-            fontSize: 110,
-            fontWeight: FontWeight.w900,
-            color: Colors.deepOrange,
-          ),
-        ),
-        sample.map((e) => e.emoji).toList(),
-        ans,
-      );
-    },
-  );
-}
-
+// ---------- كم عددهم؟ ----------
 class CountPage extends StatelessWidget {
   const CountPage({super.key});
 
   @override
   Widget build(BuildContext context) => QuizShell(
-    title: 'كم عددهم؟',
-    make: () {
-      final count = 1 + _r.nextInt(5);
-      final item = letters[_r.nextInt(letters.length)].emoji;
-      final opts = <String>{'$count'};
-      while (opts.length < 3) {
-        opts.add('${1 + _r.nextInt(6)}');
-      }
-      final list = opts.toList()..shuffle(_r);
-      return Q(
-        'كم عددهم؟',
-        'عدّ العناصر ثم اختر الرقم',
-        Text(
-          List.filled(count, item).join(' '),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 44),
-        ),
-        list,
-        list.indexOf('$count'),
+        title: 'كم عددهم؟',
+        make: () {
+          final n = 1 + _r.nextInt(5);
+          final e = _numPics[_r.nextInt(_numPics.length)];
+          final nums = <int>{n};
+          while (nums.length < 3) {
+            nums.add(1 + _r.nextInt(6));
+          }
+          final list = nums.toList()..shuffle(_r);
+          return Q(
+            'عدّي معي. كم عددهم؟',
+            'عدّي الصور ثم اختاري الرقم',
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 6,
+              runSpacing: 6,
+              children: List.generate(
+                  n, (_) => Text(e, style: const TextStyle(fontSize: 54))),
+            ),
+            list.map((v) => _numSyms[v - 1]).toList(),
+            list.indexOf(n),
+          );
+        },
       );
-    },
-  );
 }
+
+// ---------- من المختلف؟ ----------
+const _groups = [
+  ['🐶', '🐱', '🐰', '🦁', '🐘', '🐵', '🐄', '🐴'],
+  ['🍎', '🍌', '🍇', '🍓', '🍊', '🍋'],
+  ['🚗', '🚌', '✈️', '🚀', '🚲', '🚂'],
+  ['☀️', '🌙', '⭐', '☁️', '🌈'],
+];
 
 class OddPage extends StatelessWidget {
   const OddPage({super.key});
 
   @override
   Widget build(BuildContext context) => QuizShell(
-    title: 'من المختلف؟',
-    make: () {
-      final pool = [...letters]..shuffle(_r);
-      final common = pool[0].emoji;
-      final odd = pool[1].emoji;
-      final ans = _r.nextInt(3);
-      final opts = List.generate(3, (i) => i == ans ? odd : common);
-      return Q(
-        'من المختلف؟',
-        'اختر الشكل المختلف',
-        const Text('🕵️', style: TextStyle(fontSize: 90)),
-        opts,
-        ans,
+        title: 'من المختلف؟',
+        make: () {
+          final ids = [0, 1, 2, 3]..shuffle(_r);
+          final a = List<String>.from(_groups[ids[0]])..shuffle(_r);
+          final b = _groups[ids[1]][_r.nextInt(_groups[ids[1]].length)];
+          final opts = [...a.take(3), b]..shuffle(_r);
+          return Q(
+            'أيّها مختلف؟ اختاري الصورة المختلفة',
+            'اختاري الصورة المختلفة',
+            const Text('🕵️', style: TextStyle(fontSize: 100)),
+            opts,
+            opts.indexOf(b),
+          );
+        },
       );
-    },
-  );
 }
 
+// ---------- استمع واختر ----------
 class ListenPage extends StatelessWidget {
   const ListenPage({super.key});
 
   @override
   Widget build(BuildContext context) => QuizShell(
-    title: 'استمع واختر',
-    make: () {
-      final sample = ([...letters]..shuffle(_r)).take(3).toList();
-      final ans = _r.nextInt(3);
-      final target = sample[ans];
-      return Q(
-        'اختر حرف ${target.l}',
-        'الحرف المطلوب: ${target.word}',
-        const Icon(Icons.volume_up_rounded, size: 100, color: Colors.indigo),
-        sample.map((e) => e.l).toList(),
-        ans,
+        title: 'استمع واختر',
+        make: () {
+          final pool = [letterItems, colorItems, animalItems][_r.nextInt(3)];
+          final all = [...pool]..shuffle(_r);
+          final opts = all.take(3).toList();
+          final t = opts[_r.nextInt(3)];
+          return Q(
+            t.ask,
+            'اسمعي ثم اختاري الصورة',
+            const Text('👂', style: TextStyle(fontSize: 100)),
+            opts.map((o) => o.pic).toList(),
+            opts.indexOf(t),
+          );
+        },
       );
-    },
-  );
 }
 
-class DrawPage extends StatefulWidget {
-  const DrawPage({super.key});
-  @override
-  State<DrawPage> createState() => _DrawPageState();
-}
-
-class _DrawPageState extends State<DrawPage> {
-  final List<Offset?> points = [];
-  int idx = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final letter = letters[idx];
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: bgTop,
-        centerTitle: true,
-        title: Text('ارسم الحرف (${letter.l})'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => setState(points.clear),
-          ),
-        ],
-      ),
-      body: Bg(
-        child: Column(
-          children: [
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                child: Stack(
-                  children: [
-                    Center(
-                      child: Text(
-                        letter.l,
-                        style: TextStyle(
-                          fontSize: 220,
-                          color: Colors.grey.withValues(alpha: .15),
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      onPanUpdate: (d) =>
-                          setState(() => points.add(d.localPosition)),
-                      onPanEnd: (_) => points.add(null),
-                      child: CustomPaint(
-                        painter: _DrawPainter(points),
-                        size: Size.infinite,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 20),
-              child: ElevatedButton(
-                onPressed: () {
-                  addStar();
-                  setState(() {
-                    points.clear();
-                    idx = (idx + 1) % letters.length;
-                  });
-                },
-                child: const Text('أحسنت! الحرف التالي ⭐'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DrawPainter extends CustomPainter {
-  final List<Offset?> pts;
-  _DrawPainter(this.pts);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.deepPurple
-      ..strokeWidth = 12
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < pts.length - 1; i++) {
-      if (pts[i] != null && pts[i + 1] != null) {
-        canvas.drawLine(pts[i]!, pts[i + 1]!, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DrawPainter oldDelegate) => true;
-}
-
+// ---------- بالونات ----------
 class BalloonPage extends StatefulWidget {
   const BalloonPage({super.key});
   @override
   State<BalloonPage> createState() => _BalloonPageState();
 }
 
-class _BalloonPageState extends State<BalloonPage> {
-  late Letter target = letters[_r.nextInt(letters.length)];
-  late List<Letter> balloons = _gen();
+class _BalloonPageState extends State<BalloonPage>
+    with SingleTickerProviderStateMixin {
+  static const total = 8;
+  late final AnimationController ctl =
+      AnimationController(vsync: this, duration: const Duration(seconds: 14))
+        ..repeat();
+  late List<Item> balloons;
+  late Item target;
+  late List<double> xs, phases;
+  late List<bool> popped;
+  int round = 0, score = 0;
+  bool missed = false, busy = false;
 
-  List<Letter> _gen() {
-    final list = ([...letters]..shuffle(_r)).take(5).toList();
-    if (!list.contains(target)) list[0] = target;
-    list.shuffle(_r);
-    return list;
+  String get name => target.say.split('،').first;
+
+  @override
+  void initState() {
+    super.initState();
+    newRound();
+    askLater();
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      backgroundColor: bgTop,
-      centerTitle: true,
-      title: Text('فرقع بالون حرف ${target.l}'),
-      actions: [starChip()],
-    ),
-    body: Bg(
-      child: Center(
-        child: Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: balloons.map((b) {
-            return GestureDetector(
-              onTap: () {
-                if (b == target) {
-                  addStar();
-                  setState(() {
-                    target = letters[_r.nextInt(letters.length)];
-                    balloons = _gen();
-                  });
-                }
-              },
-              child: CircleAvatar(
-                radius: 44,
-                backgroundColor: Colors.redAccent,
-                child: Text(
-                  b.l,
-                  style: const TextStyle(
-                    fontSize: 34,
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+  void dispose() {
+    ctl.dispose();
+    stopSay();
+    super.dispose();
+  }
+
+  void askLater() {
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted && round < total) say('فرقع بالون حرف $name');
+    });
+  }
+
+  void newRound() {
+    final all = [...letterItems]..shuffle(_r);
+    balloons = all.take(4).toList();
+    target = balloons[_r.nextInt(4)];
+    xs = [0.02, 0.27, 0.52, 0.77]..shuffle(_r);
+    phases = [0.0, 0.25, 0.5, 0.75]..shuffle(_r);
+    popped = List.filled(4, false);
+    missed = false;
+    busy = false;
+  }
+
+  Future<void> pop(int i) async {
+    if (busy || popped[i]) return;
+    if (balloons[i] == target) {
+      setState(() {
+        popped[i] = true;
+        busy = true;
+      });
+      say('أحسنت');
+      if (!missed) {
+        score++;
+        addStar();
+      }
+      await Future.delayed(const Duration(milliseconds: 1400));
+      if (!mounted) return;
+      setState(() {
+        round++;
+        if (round < total) newRound();
+      });
+      if (round >= total) {
+        say('أحسنت يا بطل');
+      } else {
+        askLater();
+      }
+    } else {
+      missed = true;
+      setState(() => popped[i] = true);
+      say('حاول مرة ثانية');
+    }
+  }
+
+  Widget balloon(int i, double w, double h) {
+    final t = (ctl.value + phases[i]) % 1.0;
+    final y = h - t * (h + 170);
+    final col = palette[(i * 2 + round) % palette.length];
+    return Positioned(
+      left: xs[i] * (w - 90),
+      top: y,
+      child: GestureDetector(
+        onTap: () => pop(i),
+        child: popped[i]
+            ? const Text('💥', style: TextStyle(fontSize: 70))
+            : Column(
+                children: [
+                  Container(
+                    width: 90,
+                    height: 110,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: col.shade300,
+                      borderRadius:
+                          const BorderRadius.all(Radius.elliptical(45, 55)),
+                      boxShadow: [
+                        BoxShadow(
+                            color: col.withValues(alpha: .4),
+                            blurRadius: 12,
+                            offset: const Offset(0, 6))
+                      ],
+                    ),
+                    child: Text(balloons[i].sym,
+                        style: const TextStyle(
+                            fontSize: 52,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white)),
                   ),
+                  Container(width: 2, height: 36, color: Colors.grey),
+                ],
+              ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (round >= total) {
+      return ResultView(
+        score: score,
+        total: total,
+        again: () {
+          setState(() {
+            round = 0;
+            score = 0;
+            newRound();
+          });
+          askLater();
+        },
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: bgTop,
+        centerTitle: true,
+        title: const Text('بالونات'),
+        actions: [starChip()],
+      ),
+      body: Bg(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+                child: LinearProgressIndicator(
+                  value: round / total,
+                  minHeight: 12,
+                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.red,
+                  backgroundColor: Colors.white,
                 ),
               ),
-            );
-          }).toList(),
+              GestureDetector(
+                onTap: () => say('فرقع بالون حرف $name'),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text('فرقعي بالون حرف $name 🎈',
+                      style: const TextStyle(
+                          fontSize: 26, fontWeight: FontWeight.bold)),
+                ),
+              ),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final w = box.maxWidth, h = box.maxHeight;
+                    return ClipRect(
+                      child: AnimatedBuilder(
+                        animation: ctl,
+                        builder: (_, __) => Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            for (var i = 0; i < 4; i++) balloon(i, w, h),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
+// ---------- لعبة الذاكرة ----------
 class MemoryPage extends StatefulWidget {
   const MemoryPage({super.key});
   @override
@@ -1230,78 +1763,159 @@ class MemoryPage extends StatefulWidget {
 }
 
 class _MemoryPageState extends State<MemoryPage> {
-  late List<String> cards;
-  late List<bool> revealed;
+  int pairs = 3, moves = 0;
+  late List<Item> cards;
+  late List<bool> open, done;
   int? first;
+  bool busy = false, won = false;
 
   @override
   void initState() {
     super.initState();
-    final pick = ([
-      ...letters,
-    ]..shuffle(_r)).take(4).map((e) => e.emoji).toList();
-    cards = [...pick, ...pick]..shuffle(_r);
-    revealed = List.filled(cards.length, false);
+    deal();
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) say('اعثري على الصور المتشابهة');
+    });
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      backgroundColor: bgTop,
-      centerTitle: true,
-      title: const Text('لعبة الذاكرة'),
-      actions: [starChip()],
-    ),
-    body: Bg(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: GridView.builder(
-          itemCount: cards.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-          ),
-          itemBuilder: (_, i) => GestureDetector(
-            onTap: () async {
-              if (revealed[i]) return;
-              setState(() => revealed[i] = true);
-              if (first == null) {
-                first = i;
-              } else {
-                final prev = first!;
-                first = null;
-                if (cards[prev] == cards[i]) {
-                  addStar();
-                } else {
-                  await Future.delayed(const Duration(milliseconds: 600));
-                  if (mounted) {
-                    setState(() {
-                      revealed[prev] = false;
-                      revealed[i] = false;
-                    });
-                  }
-                }
-              }
-            },
-            child: Container(
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: revealed[i] ? Colors.white : Colors.deepPurple,
-                borderRadius: BorderRadius.circular(18),
+  void dispose() {
+    stopSay();
+    super.dispose();
+  }
+
+  void deal() {
+    final pool = [...animalItems]..shuffle(_r);
+    final chosen = pool.take(pairs).toList();
+    cards = [...chosen, ...chosen]..shuffle(_r);
+    open = List.filled(cards.length, false);
+    done = List.filled(cards.length, false);
+    first = null;
+    busy = false;
+    moves = 0;
+  }
+
+  Future<void> tap(int i) async {
+    if (busy || open[i] || done[i]) return;
+    setState(() => open[i] = true);
+    say(cards[i].word);
+    if (first == null) {
+      first = i;
+      return;
+    }
+    final a = first!;
+    first = null;
+    moves++;
+    if (cards[a] == cards[i]) {
+      setState(() {
+        done[a] = true;
+        done[i] = true;
+      });
+      if (done.every((d) => d)) {
+        addStar();
+        say('أحسنت يا بطل');
+        await Future.delayed(const Duration(milliseconds: 1500));
+        if (!mounted) return;
+        setState(() => won = true);
+      } else {
+        say('أحسنت');
+      }
+    } else {
+      busy = true;
+      await Future.delayed(const Duration(milliseconds: 1000));
+      if (!mounted) return;
+      setState(() {
+        open[a] = false;
+        open[i] = false;
+        busy = false;
+      });
+    }
+  }
+
+  Widget cardTile(int i) {
+    final shown = open[i] || done[i];
+    return GestureDetector(
+      onTap: () => tap(i),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: done[i]
+              ? Colors.green.shade100
+              : shown
+                  ? Colors.white
+                  : palette[i % palette.length].shade300,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+              color: done[i] ? Colors.green : Colors.white, width: 4),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withValues(alpha: .1),
+                blurRadius: 8,
+                offset: const Offset(0, 4))
+          ],
+        ),
+        child: shown
+            ? Padding(
+                padding: const EdgeInsets.all(10),
+                child: FittedBox(
+                    child: Text(cards[i].pic,
+                        style: const TextStyle(fontSize: 60))),
+              )
+            : const Text('❓', style: TextStyle(fontSize: 44)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (won) {
+      return ResultView(
+        score: pairs,
+        total: pairs,
+        line: 'أنهيت اللعبة في $moves محاولة ⭐',
+        againText: 'مستوى أصعب',
+        again: () {
+          setState(() {
+            won = false;
+            if (pairs < 6) pairs++;
+            deal();
+          });
+        },
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: bgTop,
+        centerTitle: true,
+        title: const Text('لعبة الذاكرة'),
+        actions: [starChip()],
+      ),
+      body: Bg(
+        child: SafeArea(
+          child: Column(
+            children: [
+              const SizedBox(height: 8),
+              const Text('اعثري على الصور المتشابهة 🧠',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              Expanded(
+                child: GridView.count(
+                  crossAxisCount: 3,
+                  padding: const EdgeInsets.all(18),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  children: List.generate(cards.length, cardTile),
+                ),
               ),
-              child: Text(
-                revealed[i] ? cards[i] : '❓',
-                style: const TextStyle(fontSize: 34),
-              ),
-            ),
+            ],
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
+// ---------- رتّب الأرقام ----------
 class OrderPage extends StatefulWidget {
   const OrderPage({super.key});
   @override
@@ -1309,13 +1923,80 @@ class OrderPage extends StatefulWidget {
 }
 
 class _OrderPageState extends State<OrderPage> {
-  final List<int> nums = [3, 1, 4, 2];
+  static const total = 5;
+  int round = 0, score = 0, n = 3, next = 1;
+  late List<int> order;
+  bool missed = false, busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    deal();
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) say('رتّب الأرقام من الأصغر إلى الأكبر');
+    });
+  }
+
+  @override
+  void dispose() {
+    stopSay();
+    super.dispose();
+  }
+
+  void deal() {
+    n = [3, 3, 4, 4, 5][min(round, 4)];
+    order = List.generate(n, (i) => i + 1)..shuffle(_r);
+    next = 1;
+    missed = false;
+    busy = false;
+  }
+
+  Future<void> tap(int v) async {
+    if (busy || v < next) return;
+    if (v == next) {
+      say(_numNames[v - 1]);
+      setState(() {
+        next++;
+      });
+      if (next > n) {
+        busy = true;
+        if (!missed) {
+          score++;
+          addStar();
+        }
+        await Future.delayed(const Duration(milliseconds: 1400));
+        if (!mounted) return;
+        setState(() {
+          round++;
+          if (round < total) deal();
+        });
+        if (round >= total) {
+          say('أحسنت يا بطل');
+        } else {
+          say('رقم جديد');
+        }
+      }
+    } else {
+      missed = true;
+      say('حاول مرة ثانية');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final sorted = ([
-      ...nums,
-    ]..sort()).asMap().entries.every((e) => e.value == nums[e.key]);
+    if (round >= total) {
+      return ResultView(
+        score: score,
+        total: total,
+        again: () {
+          setState(() {
+            round = 0;
+            score = 0;
+            deal();
+          });
+        },
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         backgroundColor: bgTop,
@@ -1324,55 +2005,68 @@ class _OrderPageState extends State<OrderPage> {
         actions: [starChip()],
       ),
       body: Bg(
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                sorted
-                    ? 'ممتاز! الترتيب صحيح 🎉'
-                    : 'اسحب الأرقام لترتيبها من 1 إلى 4',
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                LinearProgressIndicator(
+                  value: round / total,
+                  minHeight: 12,
+                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.pink,
+                  backgroundColor: Colors.white,
                 ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                height: 320,
-                width: 260,
-                child: ReorderableListView(
-                  onReorder: (oldIndex, newIndex) {
-                    setState(() {
-                      if (newIndex > oldIndex) newIndex--;
-                      final item = nums.removeAt(oldIndex);
-                      nums.insert(newIndex, item);
-                    });
-                    final nowSorted = ([...nums]..sort()).asMap().entries.every(
-                      (e) => e.value == nums[e.key],
-                    );
-                    if (nowSorted) addStar();
-                  },
-                  children: [
-                    for (final n in nums)
-                      Card(
-                        key: ValueKey(n),
-                        child: ListTile(
-                          title: Center(
-                            child: Text(
-                              '$n',
-                              style: const TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
+                const Spacer(),
+                const Text('🧩', style: TextStyle(fontSize: 90)),
+                const SizedBox(height: 10),
+                Text(
+                    next <= n
+                        ? 'اضغطي على الرقم ${_numNames[next - 1]}'
+                        : '🎉 أحسنت!',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 28, fontWeight: FontWeight.bold)),
+                const Text('من الأصغر إلى الأكبر',
+                    style: TextStyle(fontSize: 18, color: Colors.grey)),
+                const Spacer(),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 16,
+                  runSpacing: 16,
+                  children: order.map((v) {
+                    final ok = v < next;
+                    return GestureDetector(
+                      onTap: () => tap(v),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        width: 96,
+                        height: 96,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: ok
+                              ? Colors.green.shade300
+                              : palette[v % palette.length].shade300,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black.withValues(alpha: .15),
+                                blurRadius: 10,
+                                offset: const Offset(0, 5))
+                          ],
                         ),
+                        child: Text(_numSyms[v - 1],
+                            style: const TextStyle(
+                                fontSize: 52,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white)),
                       ),
-                  ],
+                    );
+                  }).toList(),
                 ),
-              ),
-            ],
+                const Spacer(),
+              ],
+            ),
           ),
         ),
       ),

@@ -14,16 +14,60 @@ Future<void> main() async {
 
 // ===================== الصوت والحفظ =====================
 final FlutterTts _tts = FlutterTts();
-bool _ttsReady = false;
+Future<void>? _ttsInit;
+
+// تجهيز الصوت: اختيار أفضل صوت عربي متوفر في التلفون
+Future<void> _setupTts() async {
+  try {
+    final engines = await _tts.getEngines;
+    if (engines is List && engines.contains('com.google.android.tts')) {
+      await _tts.setEngine('com.google.android.tts');
+    }
+  } catch (_) {}
+  try {
+    await _tts.setLanguage('ar-SA');
+  } catch (_) {
+    try {
+      await _tts.setLanguage('ar');
+    } catch (_) {}
+  }
+  try {
+    final voices = await _tts.getVoices;
+    if (voices is List) {
+      final ar = voices
+          .whereType<Map>()
+          .where((v) => '${v['locale']}'.toLowerCase().startsWith('ar'))
+          .toList();
+      if (ar.isNotEmpty) {
+        // نفضّل الأصوات عالية الجودة (network)
+        ar.sort((a, b) {
+          int score(Map v) {
+            final n = '${v['name']}'.toLowerCase();
+            var sc = 0;
+            if (n.contains('network')) sc += 2;
+            if (!n.contains('local')) sc += 1;
+            return sc;
+          }
+
+          return score(b).compareTo(score(a));
+        });
+        final v = ar.first;
+        await _tts.setVoice(
+            {'name': '${v['name']}', 'locale': '${v['locale']}'});
+      }
+    }
+  } catch (_) {}
+  try {
+    await _tts.setSpeechRate(0.38);
+    await _tts.setPitch(1.0);
+    await _tts.setVolume(1.0);
+  } catch (_) {}
+}
 
 Future<void> say(String text) async {
   try {
-    if (!_ttsReady) {
-      await _tts.setLanguage('ar');
-      await _tts.setSpeechRate(0.4);
-      await _tts.setPitch(1.1);
-      _ttsReady = true;
-    }
+    _ttsInit ??= _setupTts();
+    await _ttsInit;
     await _tts.stop();
     await _tts.speak(text);
   } catch (_) {}

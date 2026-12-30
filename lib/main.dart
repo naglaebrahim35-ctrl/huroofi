@@ -96,8 +96,43 @@ class Item {
   const Item(this.sym, this.word, this.pic, this.say, this.ask, [this.color]);
 }
 
-Item letter(String l, String name, String word, String pic) =>
-    Item(l, word, pic, '$name، $word', 'أين صورة حرف $name؟');
+// النطق بالتشكيل (الفصحى): اسم الحرف + الكلمة
+const _lt = <String, List<String>>{
+  'أ': ['أَلِف', 'أَرْنَب'],
+  'ب': ['بَاء', 'بَطَّة'],
+  'ت': ['تَاء', 'تُفَّاحَة'],
+  'ث': ['ثَاء', 'ثَعْلَب'],
+  'ج': ['جِيم', 'جَمَل'],
+  'ح': ['حَاء', 'حِصَان'],
+  'خ': ['خَاء', 'خَرُوف'],
+  'د': ['دَال', 'دَجَاجَة'],
+  'ذ': ['ذَال', 'ذُرَة'],
+  'ر': ['رَاء', 'رُوبُوت'],
+  'ز': ['زَاي', 'زَرَافَة'],
+  'س': ['سِين', 'سَمَكَة'],
+  'ش': ['شِين', 'شَمْس'],
+  'ص': ['صَاد', 'صَارُوخ'],
+  'ض': ['ضَاد', 'ضِفْدَع'],
+  'ط': ['طَاء', 'طَائِرَة'],
+  'ظ': ['ظَاء', 'ظَرْف'],
+  'ع': ['عَيْن', 'عِنَب'],
+  'غ': ['غَيْن', 'غَزَال'],
+  'ف': ['فَاء', 'فِيل'],
+  'ق': ['قَاف', 'قَمَر'],
+  'ك': ['كَاف', 'كَلْب'],
+  'ل': ['لَام', 'لَيْمُون'],
+  'م': ['مِيم', 'مَوْز'],
+  'ن': ['نُون', 'نَحْلَة'],
+  'ه': ['هَاء', 'هَدِيَّة'],
+  'و': ['وَاو', 'وَرْدَة'],
+  'ي': ['يَاء', 'يَد'],
+};
+
+Item letter(String l, String name, String word, String pic) {
+  final t = _lt[l]!;
+  return Item(l, word, pic, '${t[0]}، ${t[1]}',
+      'أَيْنَ صُورَةُ حَرْفِ ${t[0]}؟');
+}
 
 final letterItems = <Item>[
   letter('أ', 'ألف', 'أرنب', '🐰'),
@@ -134,6 +169,10 @@ const _numNames = [
   'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة',
   'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'
 ];
+const _numSay = [
+  'وَاحِد', 'اثْنَان', 'ثَلَاثَة', 'أَرْبَعَة', 'خَمْسَة',
+  'سِتَّة', 'سَبْعَة', 'ثَمَانِيَة', 'تِسْعَة', 'عَشَرَة'
+];
 const _numSyms = ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠'];
 const _numPics = ['🍎', '🐥', '🎈', '⭐', '🍓', '🐠', '🌸', '🚗', '🍪', '🦋'];
 
@@ -143,37 +182,38 @@ String _rep(String e, int n) =>
 final numberItems = List<Item>.generate(
   10,
   (i) => Item(_numSyms[i], _numNames[i], _rep(_numPics[i], i + 1),
-      _numNames[i], 'أين الرقم ${_numNames[i]}؟'),
+      _numSay[i], 'أَيْنَ الرَّقْمُ ${_numSay[i]}؟'),
 );
 
 final colorItems = <Item>[
-  const Item('●', 'أحمر', '🍓', 'أحمر', 'أين اللون الأحمر؟', Colors.red),
-  const Item('●', 'أصفر', '🍌', 'أصفر', 'أين اللون الأصفر؟', Colors.amber),
-  const Item('●', 'أخضر', '🌳', 'أخضر', 'أين اللون الأخضر؟', Colors.green),
-  const Item('●', 'أزرق', '🌊', 'أزرق', 'أين اللون الأزرق؟', Colors.blue),
-  const Item('●', 'برتقالي', '🍊', 'برتقالي', 'أين اللون البرتقالي؟',
+  const Item('●', 'أحمر', '🍓', 'أَحْمَر', 'أَيْنَ اللَّوْنُ الْأَحْمَر؟', Colors.red),
+  const Item('●', 'أصفر', '🍌', 'أَصْفَر', 'أَيْنَ اللَّوْنُ الْأَصْفَر؟', Colors.amber),
+  const Item('●', 'أخضر', '🌳', 'أَخْضَر', 'أَيْنَ اللَّوْنُ الْأَخْضَر؟', Colors.green),
+  const Item('●', 'أزرق', '🌊', 'أَزْرَق', 'أَيْنَ اللَّوْنُ الْأَزْرَق؟', Colors.blue),
+  const Item('●', 'برتقالي', '🍊', 'بُرْتُقَالِيّ', 'أَيْنَ اللَّوْنُ الْبُرْتُقَالِيّ؟',
       Colors.orange),
-  const Item('●', 'بنفسجي', '🍇', 'بنفسجي', 'أين اللون البنفسجي؟',
+  const Item('●', 'بنفسجي', '🍇', 'بَنَفْسَجِيّ', 'أَيْنَ اللَّوْنُ الْبَنَفْسَجِيّ؟',
       Colors.purple),
-  const Item('●', 'وردي', '🌸', 'وردي', 'أين اللون الوردي؟', Colors.pink),
-  const Item('●', 'بني', '🐻', 'بني', 'أين اللون البني؟', Colors.brown),
+  const Item('●', 'وردي', '🌸', 'وَرْدِيّ', 'أَيْنَ اللَّوْنُ الْوَرْدِيّ؟', Colors.pink),
+  const Item('●', 'بني', '🐻', 'بُنِّيّ', 'أَيْنَ اللَّوْنُ الْبُنِّيّ؟', Colors.brown),
 ];
 
-Item _animal(String w, String e) => Item(w, w, e, w, 'أين $w؟');
+Item _animal(String w, String sp, String e) =>
+    Item(w, w, e, sp, 'أَيْنَ $sp؟');
 
 final animalItems = <Item>[
-  _animal('فيل', '🐘'),
-  _animal('أسد', '🦁'),
-  _animal('قرد', '🐵'),
-  _animal('بقرة', '🐄'),
-  _animal('حصان', '🐴'),
-  _animal('خروف', '🐑'),
-  _animal('دجاجة', '🐔'),
-  _animal('قطة', '🐱'),
-  _animal('كلب', '🐶'),
-  _animal('أرنب', '🐰'),
-  _animal('بطة', '🦆'),
-  _animal('سمكة', '🐟'),
+  _animal('فيل', 'فِيل', '🐘'),
+  _animal('أسد', 'أَسَد', '🦁'),
+  _animal('قرد', 'قِرْد', '🐵'),
+  _animal('بقرة', 'بَقَرَة', '🐄'),
+  _animal('حصان', 'حِصَان', '🐴'),
+  _animal('خروف', 'خَرُوف', '🐑'),
+  _animal('دجاجة', 'دَجَاجَة', '🐔'),
+  _animal('قطة', 'قِطَّة', '🐱'),
+  _animal('كلب', 'كَلْب', '🐶'),
+  _animal('أرنب', 'أَرْنَب', '🐰'),
+  _animal('بطة', 'بَطَّة', '🦆'),
+  _animal('سمكة', 'سَمَكَة', '🐟'),
 ];
 
 class Cat {
@@ -360,7 +400,7 @@ class Home extends StatelessWidget {
                   children: [
                     Bounce(
                       child: GestureDetector(
-                        onTap: () => say('أهلاً يا بطل! هيا نتعلّم'),
+                        onTap: () => say('أَهْلًا يَا بَطَل! هَيَّا نَتَعَلَّم'),
                         child:
                             const Text('🐻', style: TextStyle(fontSize: 100)),
                       ),
@@ -700,7 +740,7 @@ class _QuizPageState extends State<QuizPage>
       locked = true;
     });
     if (x == target) {
-      say('أحسنت');
+      say('أَحْسَنْتَ');
       if (!missed) {
         score++;
         addStar();
@@ -712,13 +752,13 @@ class _QuizPageState extends State<QuizPage>
         if (round < total) newRound();
       });
       if (round >= total) {
-        say('أحسنت يا بطل');
+        say('أَحْسَنْتَ يَا بَطَل');
       } else {
         askLater();
       }
     } else {
       missed = true;
-      say('حاول مرة ثانية');
+      say('حَاوِلْ مَرَّةً أُخْرَى');
       shake.forward(from: 0);
       await Future.delayed(const Duration(milliseconds: 1000));
       if (!mounted) return;
@@ -955,7 +995,7 @@ class _DrawPageState extends State<DrawPage> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted) say('ارسم حرف $name');
+      if (mounted) say('اُرْسُمْ حَرْفَ $name');
     });
   }
 
@@ -970,12 +1010,12 @@ class _DrawPageState extends State<DrawPage> {
       i = (i + 1) % items.length;
       strokes.clear();
     });
-    say('ارسم حرف $name');
+    say('اُرْسُمْ حَرْفَ $name');
   }
 
   void done() {
     addStar();
-    say('أحسنت');
+    say('أَحْسَنْتَ');
     Future.delayed(const Duration(milliseconds: 1300), () {
       if (mounted) next();
     });
@@ -1344,7 +1384,7 @@ class _QuizShellState extends State<QuizShell>
       locked = true;
     });
     if (i == q.answer) {
-      say('أحسنت');
+      say('أَحْسَنْتَ');
       if (!missed) {
         score++;
         addStar();
@@ -1361,13 +1401,13 @@ class _QuizShellState extends State<QuizShell>
         }
       });
       if (round >= widget.total) {
-        say('أحسنت يا بطل');
+        say('أَحْسَنْتَ يَا بَطَل');
       } else {
         askLater();
       }
     } else {
       missed = true;
-      say('حاول مرة ثانية');
+      say('حَاوِلْ مَرَّةً أُخْرَى');
       shake.forward(from: 0);
       await Future.delayed(const Duration(milliseconds: 1000));
       if (!mounted) return;
@@ -1534,7 +1574,7 @@ class CountPage extends StatelessWidget {
           }
           final list = nums.toList()..shuffle(_r);
           return Q(
-            'عدّي معي. كم عددهم؟',
+            'عُدَّ مَعِي. كَمْ عَدَدُهُمْ؟',
             'عدّي الصور ثم اختاري الرقم',
             Wrap(
               alignment: WrapAlignment.center,
@@ -1570,7 +1610,7 @@ class OddPage extends StatelessWidget {
           final b = _groups[ids[1]][_r.nextInt(_groups[ids[1]].length)];
           final opts = [...a.take(3), b]..shuffle(_r);
           return Q(
-            'أيّها مختلف؟ اختاري الصورة المختلفة',
+            'أَيُّهَا مُخْتَلِف؟ اِخْتَرِ الصُّورَةَ الْمُخْتَلِفَة',
             'اختاري الصورة المختلفة',
             const Text('🕵️', style: TextStyle(fontSize: 100)),
             opts,
@@ -1641,7 +1681,7 @@ class _BalloonPageState extends State<BalloonPage>
 
   void askLater() {
     Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted && round < total) say('فرقع بالون حرف $name');
+      if (mounted && round < total) say('فَرْقِعْ بَالُونَ حَرْفِ $name');
     });
   }
 
@@ -1663,7 +1703,7 @@ class _BalloonPageState extends State<BalloonPage>
         popped[i] = true;
         busy = true;
       });
-      say('أحسنت');
+      say('أَحْسَنْتَ');
       if (!missed) {
         score++;
         addStar();
@@ -1675,14 +1715,14 @@ class _BalloonPageState extends State<BalloonPage>
         if (round < total) newRound();
       });
       if (round >= total) {
-        say('أحسنت يا بطل');
+        say('أَحْسَنْتَ يَا بَطَل');
       } else {
         askLater();
       }
     } else {
       missed = true;
       setState(() => popped[i] = true);
-      say('حاول مرة ثانية');
+      say('حَاوِلْ مَرَّةً أُخْرَى');
     }
   }
 
@@ -1765,7 +1805,7 @@ class _BalloonPageState extends State<BalloonPage>
                 ),
               ),
               GestureDetector(
-                onTap: () => say('فرقع بالون حرف $name'),
+                onTap: () => say('فَرْقِعْ بَالُونَ حَرْفِ $name'),
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Text('فرقعي بالون حرف $name 🎈',
@@ -1818,7 +1858,7 @@ class _MemoryPageState extends State<MemoryPage> {
     super.initState();
     deal();
     Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted) say('اعثري على الصور المتشابهة');
+      if (mounted) say('اِبْحَثْ عَنِ الصُّوَرِ الْمُتَشَابِهَة');
     });
   }
 
@@ -1842,7 +1882,7 @@ class _MemoryPageState extends State<MemoryPage> {
   Future<void> tap(int i) async {
     if (busy || open[i] || done[i]) return;
     setState(() => open[i] = true);
-    say(cards[i].word);
+    say(cards[i].say);
     if (first == null) {
       first = i;
       return;
@@ -1857,12 +1897,12 @@ class _MemoryPageState extends State<MemoryPage> {
       });
       if (done.every((d) => d)) {
         addStar();
-        say('أحسنت يا بطل');
+        say('أَحْسَنْتَ يَا بَطَل');
         await Future.delayed(const Duration(milliseconds: 1500));
         if (!mounted) return;
         setState(() => won = true);
       } else {
-        say('أحسنت');
+        say('أَحْسَنْتَ');
       }
     } else {
       busy = true;
@@ -1977,7 +2017,7 @@ class _OrderPageState extends State<OrderPage> {
     super.initState();
     deal();
     Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted) say('رتّب الأرقام من الأصغر إلى الأكبر');
+      if (mounted) say('رَتِّبِ الْأَرْقَامَ مِنَ الْأَصْغَرِ إِلَى الْأَكْبَر');
     });
   }
 
@@ -1998,7 +2038,7 @@ class _OrderPageState extends State<OrderPage> {
   Future<void> tap(int v) async {
     if (busy || v < next) return;
     if (v == next) {
-      say(_numNames[v - 1]);
+      say(_numSay[v - 1]);
       setState(() {
         next++;
       });
@@ -2015,14 +2055,14 @@ class _OrderPageState extends State<OrderPage> {
           if (round < total) deal();
         });
         if (round >= total) {
-          say('أحسنت يا بطل');
+          say('أَحْسَنْتَ يَا بَطَل');
         } else {
-          say('رقم جديد');
+          say('أَرْقَامٌ جَدِيدَة');
         }
       }
     } else {
       missed = true;
-      say('حاول مرة ثانية');
+      say('حَاوِلْ مَرَّةً أُخْرَى');
     }
   }
 

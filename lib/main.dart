@@ -8,6 +8,8 @@ Future<void> main() async {
   try {
     final p = await SharedPreferences.getInstance();
     stars.value = p.getInt('stars') ?? 0;
+    soundOn.value = p.getBool('sound') ?? true;
+    speechRate.value = p.getDouble('rate') ?? 0.38;
   } catch (_) {}
   runApp(const App());
 }
@@ -58,7 +60,7 @@ Future<void> _setupTts() async {
     }
   } catch (_) {}
   try {
-    await _tts.setSpeechRate(0.38);
+    await _tts.setSpeechRate(speechRate.value);
     await _tts.setPitch(1.0);
     await _tts.setVolume(1.0);
   } catch (_) {}
@@ -66,6 +68,7 @@ Future<void> _setupTts() async {
 
 Future<void> say(String text) async {
   try {
+    if (!soundOn.value) return;
     _ttsInit ??= _setupTts();
     await _ttsInit;
     await _tts.stop();
@@ -80,6 +83,16 @@ void stopSay() {
 }
 
 final stars = ValueNotifier<int>(0);
+final soundOn = ValueNotifier<bool>(true);
+final speechRate = ValueNotifier<double>(0.38);
+
+Future<void> saveSettings() async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('sound', soundOn.value);
+    await p.setDouble('rate', speechRate.value);
+  } catch (_) {}
+}
 
 Future<void> addStar() async {
   stars.value++;
@@ -216,6 +229,42 @@ final animalItems = <Item>[
   _animal('سمكة', 'سَمَكَة', '🐟'),
 ];
 
+Item _it(String w, String sp, String e, String ask) => Item(w, w, e, sp, ask);
+
+final shapeItems = <Item>[
+  _it('دائرة', 'دَائِرَة', '🔴', 'أَيْنَ الدَّائِرَة؟'),
+  _it('مربع', 'مُرَبَّع', '🟦', 'أَيْنَ الْمُرَبَّع؟'),
+  _it('مثلث', 'مُثَلَّث', '🔺', 'أَيْنَ الْمُثَلَّث؟'),
+  _it('نجمة', 'نَجْمَة', '⭐', 'أَيْنَ النَّجْمَة؟'),
+  _it('قلب', 'قَلْب', '❤️', 'أَيْنَ الْقَلْب؟'),
+  _it('معين', 'مُعَيَّن', '🔷', 'أَيْنَ الْمُعَيَّن؟'),
+];
+
+final bodyItems = <Item>[
+  _it('عين', 'عَيْن', '👁️', 'أَيْنَ الْعَيْن؟'),
+  _it('أذن', 'أُذُن', '👂', 'أَيْنَ الْأُذُن؟'),
+  _it('أنف', 'أَنْف', '👃', 'أَيْنَ الْأَنْف؟'),
+  _it('فم', 'فَم', '👄', 'أَيْنَ الْفَم؟'),
+  _it('يد', 'يَد', '✋', 'أَيْنَ الْيَد؟'),
+  _it('قدم', 'قَدَم', '🦶', 'أَيْنَ الْقَدَم؟'),
+  _it('سن', 'سِنّ', '🦷', 'أَيْنَ السِّنّ؟'),
+];
+
+final vehicleItems = <Item>[
+  _it('سيارة', 'سَيَّارَة', '🚗', 'أَيْنَ السَّيَّارَة؟'),
+  _it('حافلة', 'حَافِلَة', '🚌', 'أَيْنَ الْحَافِلَة؟'),
+  _it('طائرة', 'طَائِرَة', '✈️', 'أَيْنَ الطَّائِرَة؟'),
+  _it('قطار', 'قِطَار', '🚂', 'أَيْنَ الْقِطَار؟'),
+  _it('سفينة', 'سَفِينَة', '🚢', 'أَيْنَ السَّفِينَة؟'),
+  _it('دراجة', 'دَرَّاجَة', '🚲', 'أَيْنَ الدَّرَّاجَة؟'),
+  _it('صاروخ', 'صَارُوخ', '🚀', 'أَيْنَ الصَّارُوخ؟'),
+];
+
+const stickers = [
+  '🦄', '🐼', '🦋', '🐬', '🚀', '🌈', '🍭', '🎠', '🐞', '🦖',
+  '🎨', '🎸', '🐯', '🍦', '🐢', '🦜', '🏰', '🎂', '🐳', '👑'
+];
+
 class Cat {
   final String title, emoji;
   final MaterialColor color;
@@ -228,6 +277,9 @@ final cats = <Cat>[
   Cat('الأرقام', '🔢', Colors.blue, numberItems),
   Cat('الألوان', '🎨', Colors.pink, colorItems),
   Cat('الحيوانات', '🦁', Colors.green, animalItems),
+  Cat('الأشكال', '🔷', Colors.teal, shapeItems),
+  Cat('جسمي', '🖐️', Colors.red, bodyItems),
+  Cat('مركبات', '🚗', Colors.indigo, vehicleItems),
 ];
 
 class Medal {
@@ -391,6 +443,19 @@ class Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          actions: [
+            IconButton(
+              icon: Icon(Icons.settings,
+                  color: Colors.deepPurple.shade200, size: 30),
+              onPressed: () => openSettings(context),
+            ),
+          ],
+        ),
         body: Bg(
           child: SafeArea(
             child: Center(
@@ -822,7 +887,7 @@ class _QuizPageState extends State<QuizPage>
   }
 
   Widget result() => Scaffold(
-        body: Bg(
+        body: ConfettiBg(
           child: SafeArea(
             child: Center(
               child: Column(
@@ -988,6 +1053,8 @@ class _DrawPageState extends State<DrawPage> {
   final items = letterItems;
   int i = 0;
   final List<List<Offset>> strokes = [];
+  double len = 0;
+  bool finished = false;
 
   String get name => items[i].say.split('،').first;
 
@@ -995,7 +1062,7 @@ class _DrawPageState extends State<DrawPage> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted) say('اُرْسُمْ حَرْفَ $name');
+      if (mounted) say('تَتَبَّعْ حَرْفَ $name بِإِصْبَعِكَ');
     });
   }
 
@@ -1009,11 +1076,15 @@ class _DrawPageState extends State<DrawPage> {
     setState(() {
       i = (i + 1) % items.length;
       strokes.clear();
+      len = 0;
+      finished = false;
     });
-    say('اُرْسُمْ حَرْفَ $name');
+    say('تَتَبَّعْ حَرْفَ $name بِإِصْبَعِكَ');
   }
 
   void done() {
+    if (finished) return;
+    finished = true;
     addStar();
     say('أَحْسَنْتَ');
     Future.delayed(const Duration(milliseconds: 1300), () {
@@ -1042,7 +1113,7 @@ class _DrawPageState extends State<DrawPage> {
         appBar: AppBar(
           backgroundColor: bgTop,
           centerTitle: true,
-          title: const Text('ارسم الحرف'),
+          title: const Text('تتبّع الحرف'),
           actions: [starChip()],
         ),
         body: Bg(
@@ -1052,7 +1123,7 @@ class _DrawPageState extends State<DrawPage> {
                 const SizedBox(height: 8),
                 GestureDetector(
                   onTap: () => say(name),
-                  child: Text('ارسم حرف $name ✏️',
+                  child: Text('تتبّع حرف $name ✏️',
                       style: const TextStyle(
                           fontSize: 26, fontWeight: FontWeight.bold)),
                 ),
@@ -1073,11 +1144,21 @@ class _DrawPageState extends State<DrawPage> {
                             child: FittedBox(
                               child: Padding(
                                 padding: const EdgeInsets.all(30),
-                                child: Text(items[i].sym,
-                                    style: TextStyle(
-                                        fontSize: 300,
-                                        fontWeight: FontWeight.w900,
-                                        color: Colors.grey.shade300)),
+                                child: Stack(children: [
+                                  Text(items[i].sym,
+                                      style: TextStyle(
+                                          fontSize: 300,
+                                          fontWeight: FontWeight.w900,
+                                          color: Colors.grey.shade200)),
+                                  Text(items[i].sym,
+                                      style: TextStyle(
+                                          fontSize: 300,
+                                          fontWeight: FontWeight.w900,
+                                          foreground: Paint()
+                                            ..style = PaintingStyle.stroke
+                                            ..strokeWidth = 4
+                                            ..color = Colors.grey.shade500)),
+                                ]),
                               ),
                             ),
                           ),
@@ -1085,8 +1166,14 @@ class _DrawPageState extends State<DrawPage> {
                             behavior: HitTestBehavior.opaque,
                             onPanStart: (d) =>
                                 setState(() => strokes.add([d.localPosition])),
-                            onPanUpdate: (d) => setState(
-                                () => strokes.last.add(d.localPosition)),
+                            onPanUpdate: (d) {
+                              setState(() {
+                                final last = strokes.last.last;
+                                len += (d.localPosition - last).distance;
+                                strokes.last.add(d.localPosition);
+                              });
+                              if (!finished && len > 800) done();
+                            },
                             child: CustomPaint(painter: Pen(strokes)),
                           ),
                         ],
@@ -1099,7 +1186,11 @@ class _DrawPageState extends State<DrawPage> {
                   child: Row(
                     children: [
                       btn('مسح 🧽', Colors.blueGrey,
-                          () => setState(() => strokes.clear())),
+                          () => setState(() {
+                            strokes.clear();
+                            len = 0;
+                            finished = false;
+                          })),
                       const SizedBox(width: 12),
                       btn('تمّ ✅', Colors.green, done),
                     ],
@@ -1156,6 +1247,31 @@ class RewardsPage extends StatelessWidget {
                           backgroundColor: Colors.white,
                         ),
                       ],
+                      const SizedBox(height: 24),
+                      const Text('ملصقاتي 🌟',
+                          style: TextStyle(
+                              fontSize: 24, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: List.generate(stickers.length, (k) {
+                          final got = v >= (k + 1) * 3;
+                          return Container(
+                            width: 64,
+                            height: 64,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                                color: got ? Colors.white : Colors.black12,
+                                borderRadius: BorderRadius.circular(18)),
+                            child: Text(got ? stickers[k] : '🔒',
+                                style: TextStyle(fontSize: got ? 38 : 26)),
+                          );
+                        }),
+                      ),
+                      const Text('ملصق جديد كل 3 نجوم ⭐',
+                          style: TextStyle(fontSize: 16, color: Colors.grey)),
                       const SizedBox(height: 24),
                       Wrap(
                         alignment: WrapAlignment.center,
@@ -1230,7 +1346,7 @@ class GamesPage extends StatelessWidget {
                       color: Colors.green,
                       onTap: () => go(context, PickPage(learn: false))),
                   MenuCard(
-                      title: 'ارسم الحرف',
+                      title: 'تتبّع الحرف',
                       emoji: '✏️',
                       color: Colors.blue,
                       onTap: () => go(context, const DrawPage())),
@@ -1289,7 +1405,7 @@ class ResultView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Bg(
+        body: ConfettiBg(
           child: SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -2156,4 +2272,158 @@ class _OrderPageState extends State<OrderPage> {
       ),
     );
   }
+}
+
+// ===================== قصاصات الاحتفال =====================
+class Confetti extends StatefulWidget {
+  const Confetti({super.key});
+  @override
+  State<Confetti> createState() => _ConfettiState();
+}
+
+class _ConfettiState extends State<Confetti>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController c =
+      AnimationController(vsync: this, duration: const Duration(seconds: 4))
+        ..repeat();
+  final xs = List<double>.generate(24, (_) => _r.nextDouble());
+  final ph = List<double>.generate(24, (_) => _r.nextDouble());
+  static const em = ['🎉', '⭐', '🎈', '✨', '🌟', '🎊'];
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: LayoutBuilder(
+          builder: (context, box) => AnimatedBuilder(
+            animation: c,
+            builder: (_, __) => Stack(
+              children: [
+                for (var i = 0; i < 24; i++)
+                  Positioned(
+                    left: xs[i] * (box.maxWidth - 30),
+                    top: ((c.value + ph[i]) % 1.0) * (box.maxHeight + 40) - 40,
+                    child: Text(em[i % em.length],
+                        style: const TextStyle(fontSize: 26)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class ConfettiBg extends StatelessWidget {
+  final Widget child;
+  const ConfettiBg({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) => Bg(
+      child:
+          Stack(children: [const Positioned.fill(child: Confetti()), child]));
+}
+
+// ===================== قفل الوالدين والإعدادات =====================
+Future<void> openSettings(BuildContext context) async {
+  final a = 3 + _r.nextInt(6), b = 3 + _r.nextInt(6);
+  final ctl = TextEditingController();
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (dc) => AlertDialog(
+      title: const Text('للكبار فقط 🔒'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كم ناتج $a + $b ؟', style: const TextStyle(fontSize: 22)),
+          TextField(
+              controller: ctl,
+              keyboardType: TextInputType.number,
+              autofocus: true),
+        ],
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(dc, false),
+            child: const Text('إلغاء')),
+        ElevatedButton(
+            onPressed: () => Navigator.pop(dc, ctl.text.trim() == '${a + b}'),
+            child: const Text('تأكيد')),
+      ],
+    ),
+  );
+  if (ok == true && context.mounted) go(context, const SettingsPage());
+}
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+            backgroundColor: bgTop,
+            centerTitle: true,
+            title: const Text('الإعدادات')),
+        body: Bg(
+          child: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                ValueListenableBuilder<bool>(
+                  valueListenable: soundOn,
+                  builder: (_, v, __) => SwitchListTile(
+                    value: v,
+                    title: const Text('الصوت',
+                        style: TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.bold)),
+                    onChanged: (x) {
+                      soundOn.value = x;
+                      if (!x) stopSay();
+                      saveSettings();
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text('سرعة النطق',
+                    style:
+                        TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                ValueListenableBuilder<double>(
+                  valueListenable: speechRate,
+                  builder: (_, v, __) => Slider(
+                    value: v,
+                    min: 0.25,
+                    max: 0.6,
+                    divisions: 7,
+                    label: v.toStringAsFixed(2),
+                    onChanged: (x) => speechRate.value = x,
+                    onChangeEnd: (x) async {
+                      try {
+                        await _tts.setSpeechRate(x);
+                      } catch (_) {}
+                      saveSettings();
+                      say('أَحْسَنْتَ يَا بَطَل');
+                    },
+                  ),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () async {
+                    stars.value = 0;
+                    try {
+                      final p = await SharedPreferences.getInstance();
+                      await p.setInt('stars', 0);
+                    } catch (_) {}
+                  },
+                  child: const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Text('تصفير النجوم', style: TextStyle(fontSize: 20)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 }

@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+ 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
@@ -14,11 +14,11 @@ Future<void> main() async {
   } catch (_) {}
   runApp(const App());
 }
-
+ 
 // ===================== الصوت والحفظ =====================
 final FlutterTts _tts = FlutterTts();
 Future<void>? _ttsInit;
-
+ 
 // تجهيز الصوت: اختيار أفضل صوت عربي متوفر في التلفون
 Future<void> _setupTts() async {
   try {
@@ -51,7 +51,7 @@ Future<void> _setupTts() async {
             if (!n.contains('local')) sc += 1;
             return sc;
           }
-
+ 
           return score(b).compareTo(score(a));
         });
         final v = ar.first;
@@ -66,7 +66,7 @@ Future<void> _setupTts() async {
     await _tts.setVolume(1.0);
   } catch (_) {}
 }
-
+ 
 Future<void> say(String text) async {
   try {
     if (!soundOn.value) return;
@@ -76,24 +76,24 @@ Future<void> say(String text) async {
     await _tts.speak(text);
   } catch (_) {}
 }
-
+ 
 void stopSay() {
   try {
     _tts.stop();
   } catch (_) {}
 }
-
+ 
 final stars = ValueNotifier<int>(0);
 final soundOn = ValueNotifier<bool>(true);
 final speechRate = ValueNotifier<double>(0.38);
 final childName = ValueNotifier<String>('');
-
+ 
 String greetName() =>
     childName.value.trim().isEmpty ? 'بَطَل' : childName.value.trim();
-
+ 
 Item letterOfDay() => letterItems[
     DateTime.now().difference(DateTime(2026)).inDays.abs() % letterItems.length];
-
+ 
 Future<void> saveSettings() async {
   try {
     final p = await SharedPreferences.getInstance();
@@ -102,7 +102,7 @@ Future<void> saveSettings() async {
     await p.setString('name', childName.value);
   } catch (_) {}
 }
-
+ 
 Future<void> addStar() async {
   stars.value++;
   try {
@@ -110,14 +110,14 @@ Future<void> addStar() async {
     await p.setInt('stars', stars.value);
   } catch (_) {}
 }
-
+ 
 // ===================== البيانات =====================
 class Item {
   final String sym, word, pic, say, ask;
   final Color? color;
   const Item(this.sym, this.word, this.pic, this.say, this.ask, [this.color]);
 }
-
+ 
 // النطق بالتشكيل (الفصحى): اسم الحرف + الكلمة
 const _lt = <String, List<String>>{
   'أ': ['أَلِف', 'أَرْنَب'],
@@ -149,13 +149,13 @@ const _lt = <String, List<String>>{
   'و': ['وَاو', 'وَرْدَة'],
   'ي': ['يَاء', 'يَد'],
 };
-
+ 
 Item letter(String l, String name, String word, String pic) {
   final t = _lt[l]!;
   return Item(l, word, pic, '${t[0]}، ${t[1]}',
       'أَيْنَ صُورَةُ حَرْفِ ${t[0]}؟');
 }
-
+ 
 final letterItems = <Item>[
   letter('أ', 'ألف', 'أرنب', '🐰'),
   letter('ب', 'باء', 'بطة', '🦆'),
@@ -186,7 +186,7 @@ final letterItems = <Item>[
   letter('و', 'واو', 'وردة', '🌹'),
   letter('ي', 'ياء', 'يد', '✋'),
 ];
-
+ 
 const _numNames = [
   'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة',
   'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'
@@ -197,16 +197,16 @@ const _numSay = [
 ];
 const _numSyms = ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠'];
 const _numPics = ['🍎', '🐥', '🎈', '⭐', '🍓', '🐠', '🌸', '🚗', '🍪', '🦋'];
-
+ 
 String _rep(String e, int n) =>
     List.generate(n, (i) => (i == 5 ? '\n' : '') + e).join();
-
+ 
 final numberItems = List<Item>.generate(
   10,
   (i) => Item(_numSyms[i], _numNames[i], _rep(_numPics[i], i + 1),
       _numSay[i], 'أَيْنَ الرَّقْمُ ${_numSay[i]}؟'),
 );
-
+ 
 final colorItems = <Item>[
   const Item('●', 'أحمر', '🍓', 'أَحْمَر', 'أَيْنَ اللَّوْنُ الْأَحْمَر؟', Colors.red),
   const Item('●', 'أصفر', '🍌', 'أَصْفَر', 'أَيْنَ اللَّوْنُ الْأَصْفَر؟', Colors.amber),
@@ -219,10 +219,10 @@ final colorItems = <Item>[
   const Item('●', 'وردي', '🌸', 'وَرْدِيّ', 'أَيْنَ اللَّوْنُ الْوَرْدِيّ؟', Colors.pink),
   const Item('●', 'بني', '🐻', 'بُنِّيّ', 'أَيْنَ اللَّوْنُ الْبُنِّيّ؟', Colors.brown),
 ];
-
+ 
 Item _animal(String w, String sp, String e) =>
     Item(w, w, e, sp, 'أَيْنَ $sp؟');
-
+ 
 final animalItems = <Item>[
   _animal('فيل', 'فِيل', '🐘'),
   _animal('أسد', 'أَسَد', '🦁'),
@@ -237,9 +237,9 @@ final animalItems = <Item>[
   _animal('بطة', 'بَطَّة', '🦆'),
   _animal('سمكة', 'سَمَكَة', '🐟'),
 ];
-
+ 
 Item _it(String w, String sp, String e, String ask) => Item(w, w, e, sp, ask);
-
+ 
 final shapeItems = <Item>[
   _it('دائرة', 'دَائِرَة', '🔴', 'أَيْنَ الدَّائِرَة؟'),
   _it('مربع', 'مُرَبَّع', '🟦', 'أَيْنَ الْمُرَبَّع؟'),
@@ -248,7 +248,7 @@ final shapeItems = <Item>[
   _it('قلب', 'قَلْب', '❤️', 'أَيْنَ الْقَلْب؟'),
   _it('معين', 'مُعَيَّن', '🔷', 'أَيْنَ الْمُعَيَّن؟'),
 ];
-
+ 
 final bodyItems = <Item>[
   _it('عين', 'عَيْن', '👁️', 'أَيْنَ الْعَيْن؟'),
   _it('أذن', 'أُذُن', '👂', 'أَيْنَ الْأُذُن؟'),
@@ -258,7 +258,7 @@ final bodyItems = <Item>[
   _it('قدم', 'قَدَم', '🦶', 'أَيْنَ الْقَدَم؟'),
   _it('سن', 'سِنّ', '🦷', 'أَيْنَ السِّنّ؟'),
 ];
-
+ 
 final vehicleItems = <Item>[
   _it('سيارة', 'سَيَّارَة', '🚗', 'أَيْنَ السَّيَّارَة؟'),
   _it('حافلة', 'حَافِلَة', '🚌', 'أَيْنَ الْحَافِلَة؟'),
@@ -268,19 +268,19 @@ final vehicleItems = <Item>[
   _it('دراجة', 'دَرَّاجَة', '🚲', 'أَيْنَ الدَّرَّاجَة؟'),
   _it('صاروخ', 'صَارُوخ', '🚀', 'أَيْنَ الصَّارُوخ؟'),
 ];
-
+ 
 const stickers = [
   '🦄', '🐼', '🦋', '🐬', '🚀', '🌈', '🍭', '🎠', '🐞', '🦖',
   '🎨', '🎸', '🐯', '🍦', '🐢', '🦜', '🏰', '🎂', '🐳', '👑'
 ];
-
+ 
 class Cat {
   final String title, emoji;
   final MaterialColor color;
   final List<Item> items;
   Cat(this.title, this.emoji, this.color, this.items);
 }
-
+ 
 final cats = <Cat>[
   Cat('الحروف', '🔤', Colors.orange, letterItems),
   Cat('الأرقام', '🔢', Colors.blue, numberItems),
@@ -290,20 +290,20 @@ final cats = <Cat>[
   Cat('جسمي', '🖐️', Colors.red, bodyItems),
   Cat('مركبات', '🚗', Colors.indigo, vehicleItems),
 ];
-
+ 
 class Medal {
   final int need;
   final String icon, name;
   const Medal(this.need, this.icon, this.name);
 }
-
+ 
 const medals = [
   Medal(5, '🥉', 'مبتدئ'),
   Medal(15, '🥈', 'ماهر'),
   Medal(30, '🥇', 'بطل'),
   Medal(60, '👑', 'ملك التعلّم'),
 ];
-
+ 
 const palette = <MaterialColor>[
   Colors.red,
   Colors.orange,
@@ -313,9 +313,9 @@ const palette = <MaterialColor>[
   Colors.teal,
   Colors.pink,
 ];
-
+ 
 const bgTop = Color(0xFFFFF8E1);
-
+ 
 // ===================== التطبيق =====================
 class App extends StatelessWidget {
   const App({super.key});
@@ -330,7 +330,7 @@ class App extends StatelessWidget {
         home: const Home(),
       );
 }
-
+ 
 // ===================== عناصر مشتركة =====================
 class Bg extends StatelessWidget {
   final Widget child;
@@ -349,7 +349,7 @@ class Bg extends StatelessWidget {
         child: child,
       );
 }
-
+ 
 class Bounce extends StatefulWidget {
   final Widget child;
   final double amount;
@@ -357,18 +357,18 @@ class Bounce extends StatefulWidget {
   @override
   State<Bounce> createState() => _BounceState();
 }
-
+ 
 class _BounceState extends State<Bounce> with SingleTickerProviderStateMixin {
   late final AnimationController c = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 1100))
     ..repeat(reverse: true);
-
+ 
   @override
   void dispose() {
     c.dispose();
     super.dispose();
   }
-
+ 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: c,
@@ -378,7 +378,7 @@ class _BounceState extends State<Bounce> with SingleTickerProviderStateMixin {
         child: widget.child,
       );
 }
-
+ 
 class MenuCard extends StatelessWidget {
   final String title, emoji;
   final Color color;
@@ -389,7 +389,7 @@ class MenuCard extends StatelessWidget {
       required this.emoji,
       required this.color,
       required this.onTap});
-
+ 
   @override
   Widget build(BuildContext context) => Center(
         child: ConstrainedBox(
@@ -429,7 +429,7 @@ class MenuCard extends StatelessWidget {
         ),
       );
 }
-
+ 
 Widget starChip() => ValueListenableBuilder<int>(
       valueListenable: stars,
       builder: (_, v, __) => Container(
@@ -442,14 +442,14 @@ Widget starChip() => ValueListenableBuilder<int>(
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
       ),
     );
-
+ 
 void go(BuildContext c, Widget p) =>
     Navigator.push(c, MaterialPageRoute(builder: (_) => p));
-
+ 
 // ===================== الرئيسية =====================
 class Home extends StatelessWidget {
   const Home({super.key});
-
+ 
   @override
   Widget build(BuildContext context) => Scaffold(
         extendBodyBehindAppBar: true,
@@ -512,16 +512,60 @@ class Home extends StatelessWidget {
                     GestureDetector(
                       onTap: () => say(letterOfDay().say),
                       child: Container(
-                        margin: const EdgeInsets.only(bottom: 8),
+                        margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 6),
+                            horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                            color: Colors.amber.shade100,
-                            borderRadius: BorderRadius.circular(24)),
-                        child: Text(
-                            'حرف اليوم: ${letterOfDay().sym}  ${letterOfDay().pic} 🔊',
-                            style: const TextStyle(
-                                fontSize: 20, fontWeight: FontWeight.bold)),
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(28),
+                          border:
+                              Border.all(color: Colors.amber.shade300, width: 3),
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.amber.withValues(alpha: .3),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4))
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 62,
+                              height: 62,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                  color: Colors.deepPurple.shade50,
+                                  shape: BoxShape.circle),
+                              child: Text(letterOfDay().sym,
+                                  style: const TextStyle(
+                                      fontSize: 40,
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.deepPurple)),
+                            ),
+                            const SizedBox(width: 12),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('حرف اليوم',
+                                    style: TextStyle(
+                                        fontSize: 15,
+                                        color: Colors.grey,
+                                        fontWeight: FontWeight.bold)),
+                                Text(letterOfDay().word,
+                                    style: const TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                            const SizedBox(width: 12),
+                            Text(letterOfDay().pic,
+                                style: const TextStyle(fontSize: 40)),
+                            const SizedBox(width: 8),
+                            Icon(Icons.volume_up_rounded,
+                                color: Colors.amber.shade700, size: 30),
+                          ],
+                        ),
                       ),
                     ),
                     MenuCard(
@@ -548,12 +592,12 @@ class Home extends StatelessWidget {
         ),
       );
 }
-
+ 
 // ===================== اختيار القسم =====================
 class PickPage extends StatelessWidget {
   final bool learn;
   const PickPage({super.key, required this.learn});
-
+ 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
@@ -582,7 +626,7 @@ class PickPage extends StatelessWidget {
         ),
       );
 }
-
+ 
 // ===================== التعلّم =====================
 class LearnPage extends StatefulWidget {
   final Cat cat;
@@ -590,11 +634,11 @@ class LearnPage extends StatefulWidget {
   @override
   State<LearnPage> createState() => _LearnPageState();
 }
-
+ 
 class _LearnPageState extends State<LearnPage> {
   final pc = PageController();
   int cur = 0;
-
+ 
   @override
   void initState() {
     super.initState();
@@ -602,14 +646,14 @@ class _LearnPageState extends State<LearnPage> {
       if (mounted) say(widget.cat.items[0].say);
     });
   }
-
+ 
   @override
   void dispose() {
     pc.dispose();
     stopSay();
     super.dispose();
   }
-
+ 
   void step(int d) {
     final t = cur + d;
     if (t < 0 || t >= widget.cat.items.length) return;
@@ -617,7 +661,7 @@ class _LearnPageState extends State<LearnPage> {
         duration: const Duration(milliseconds: 350),
         curve: Curves.easeOutCubic);
   }
-
+ 
   Widget round(IconData icon, VoidCallback onTap, Color c) => ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
@@ -629,7 +673,7 @@ class _LearnPageState extends State<LearnPage> {
         ),
         child: Icon(icon, size: 38),
       );
-
+ 
   @override
   Widget build(BuildContext context) {
     final items = widget.cat.items;
@@ -688,7 +732,7 @@ class _LearnPageState extends State<LearnPage> {
     );
   }
 }
-
+ 
 class ItemCard extends StatefulWidget {
   final Item item;
   final MaterialColor color;
@@ -701,17 +745,17 @@ class ItemCard extends StatefulWidget {
   @override
   State<ItemCard> createState() => _ItemCardState();
 }
-
+ 
 class _ItemCardState extends State<ItemCard> {
   double scale = 1;
-
+ 
   Future<void> pop() async {
     widget.onTap();
     setState(() => scale = 1.3);
     await Future.delayed(const Duration(milliseconds: 180));
     if (mounted) setState(() => scale = 1);
   }
-
+ 
   @override
   Widget build(BuildContext context) {
     final c = widget.color;
@@ -778,7 +822,7 @@ class _ItemCardState extends State<ItemCard> {
     );
   }
 }
-
+ 
 // ===================== اللعبة (اختر الصورة) =====================
 class QuizPage extends StatefulWidget {
   final Cat cat;
@@ -786,7 +830,7 @@ class QuizPage extends StatefulWidget {
   @override
   State<QuizPage> createState() => _QuizPageState();
 }
-
+ 
 class _QuizPageState extends State<QuizPage>
     with SingleTickerProviderStateMixin {
   static const total = 10;
@@ -798,27 +842,27 @@ class _QuizPageState extends State<QuizPage>
   int round = 0, score = 0;
   Item? chosen;
   bool locked = false, missed = false;
-
+ 
   @override
   void initState() {
     super.initState();
     newRound();
     askLater();
   }
-
+ 
   @override
   void dispose() {
     shake.dispose();
     stopSay();
     super.dispose();
   }
-
+ 
   void askLater() {
     Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted && round < total) say(target.ask);
     });
   }
-
+ 
   void newRound() {
     final all = [...widget.cat.items]..shuffle(r);
     options = all.take(3).toList();
@@ -827,7 +871,7 @@ class _QuizPageState extends State<QuizPage>
     locked = false;
     missed = false;
   }
-
+ 
   Future<void> pick(Item x) async {
     if (locked) return;
     setState(() {
@@ -863,7 +907,7 @@ class _QuizPageState extends State<QuizPage>
       });
     }
   }
-
+ 
   Widget tile(Item o) {
     final isChosen = chosen == o;
     final correct = isChosen && o == target;
@@ -915,7 +959,7 @@ class _QuizPageState extends State<QuizPage>
       ),
     );
   }
-
+ 
   Widget result() => Scaffold(
         body: ConfettiBg(
           child: SafeArea(
@@ -959,7 +1003,7 @@ class _QuizPageState extends State<QuizPage>
           ),
         ),
       );
-
+ 
   @override
   Widget build(BuildContext context) {
     if (round >= total) return result();
@@ -1038,12 +1082,12 @@ class _QuizPageState extends State<QuizPage>
     );
   }
 }
-
+ 
 // ===================== ارسم الحرف =====================
 class Pen extends CustomPainter {
   final List<List<Offset>> strokes;
   Pen(this.strokes);
-
+ 
   @override
   void paint(Canvas canvas, Size size) {
     for (var si = 0; si < strokes.length; si++) {
@@ -1068,26 +1112,26 @@ class Pen extends CustomPainter {
       );
     }
   }
-
+ 
   @override
   bool shouldRepaint(covariant Pen old) => true;
 }
-
+ 
 class DrawPage extends StatefulWidget {
   const DrawPage({super.key});
   @override
   State<DrawPage> createState() => _DrawPageState();
 }
-
+ 
 class _DrawPageState extends State<DrawPage> {
   final items = letterItems;
   int i = 0;
   final List<List<Offset>> strokes = [];
   double len = 0;
   bool finished = false;
-
+ 
   String get name => items[i].say.split('،').first;
-
+ 
   @override
   void initState() {
     super.initState();
@@ -1095,13 +1139,13 @@ class _DrawPageState extends State<DrawPage> {
       if (mounted) say('تَتَبَّعْ حَرْفَ $name بِإِصْبَعِكَ');
     });
   }
-
+ 
   @override
   void dispose() {
     stopSay();
     super.dispose();
   }
-
+ 
   void next() {
     setState(() {
       i = (i + 1) % items.length;
@@ -1111,7 +1155,7 @@ class _DrawPageState extends State<DrawPage> {
     });
     say('تَتَبَّعْ حَرْفَ $name بِإِصْبَعِكَ');
   }
-
+ 
   void done() {
     if (finished) return;
     finished = true;
@@ -1121,7 +1165,7 @@ class _DrawPageState extends State<DrawPage> {
       if (mounted) next();
     });
   }
-
+ 
   Widget btn(String t, Color c, VoidCallback f) => Expanded(
         child: ElevatedButton(
           onPressed: f,
@@ -1137,7 +1181,7 @@ class _DrawPageState extends State<DrawPage> {
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
         ),
       );
-
+ 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
@@ -1232,11 +1276,11 @@ class _DrawPageState extends State<DrawPage> {
         ),
       );
 }
-
+ 
 // ===================== نجومي =====================
 class RewardsPage extends StatelessWidget {
   const RewardsPage({super.key});
-
+ 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
@@ -1345,17 +1389,17 @@ class RewardsPage extends StatelessWidget {
         ),
       );
 }
-
+ 
 // ==================================================================
 // ===================== الألعاب الجديدة =============================
 // ==================================================================
-
+ 
 final _r = Random();
-
+ 
 // ---------- قائمة الألعاب ----------
 class GamesPage extends StatelessWidget {
   const GamesPage({super.key});
-
+ 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
@@ -1448,7 +1492,7 @@ class GamesPage extends StatelessWidget {
         ),
       );
 }
-
+ 
 // ---------- شاشة النتيجة المشتركة ----------
 class ResultView extends StatelessWidget {
   final int score, total;
@@ -1462,7 +1506,7 @@ class ResultView extends StatelessWidget {
       required this.again,
       this.line,
       this.againText = 'العب مرة ثانية'});
-
+ 
   @override
   Widget build(BuildContext context) => Scaffold(
         body: ConfettiBg(
@@ -1503,7 +1547,7 @@ class ResultView extends StatelessWidget {
         ),
       );
 }
-
+ 
 // ---------- قالب الأسئلة المشترك (3 ألعاب تستخدمه) ----------
 class Q {
   final String say;
@@ -1513,7 +1557,7 @@ class Q {
   final int answer;
   Q(this.say, this.hint, this.top, this.opts, this.answer);
 }
-
+ 
 class QuizShell extends StatefulWidget {
   final String title;
   final int total;
@@ -1523,7 +1567,7 @@ class QuizShell extends StatefulWidget {
   @override
   State<QuizShell> createState() => _QuizShellState();
 }
-
+ 
 class _QuizShellState extends State<QuizShell>
     with SingleTickerProviderStateMixin {
   late final AnimationController shake = AnimationController(
@@ -1532,27 +1576,27 @@ class _QuizShellState extends State<QuizShell>
   int round = 0, score = 0;
   int? chosen;
   bool locked = false, missed = false;
-
+ 
   @override
   void initState() {
     super.initState();
     q = widget.make();
     askLater();
   }
-
+ 
   @override
   void dispose() {
     shake.dispose();
     stopSay();
     super.dispose();
   }
-
+ 
   void askLater() {
     Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted && round < widget.total) say(q.say);
     });
   }
-
+ 
   Future<void> pick(int i) async {
     if (locked) return;
     setState(() {
@@ -1593,7 +1637,7 @@ class _QuizShellState extends State<QuizShell>
       });
     }
   }
-
+ 
   Widget tile(int i) {
     final isChosen = chosen == i;
     final correct = isChosen && i == q.answer;
@@ -1646,7 +1690,7 @@ class _QuizShellState extends State<QuizShell>
       ),
     );
   }
-
+ 
   @override
   Widget build(BuildContext context) {
     if (round >= widget.total) {
@@ -1733,11 +1777,11 @@ class _QuizShellState extends State<QuizShell>
     );
   }
 }
-
+ 
 // ---------- كم عددهم؟ ----------
 class CountPage extends StatelessWidget {
   const CountPage({super.key});
-
+ 
   @override
   Widget build(BuildContext context) => QuizShell(
         title: 'كم عددهم؟',
@@ -1765,7 +1809,7 @@ class CountPage extends StatelessWidget {
         },
       );
 }
-
+ 
 // ---------- من المختلف؟ ----------
 const _groups = [
   ['🐶', '🐱', '🐰', '🦁', '🐘', '🐵', '🐄', '🐴'],
@@ -1773,10 +1817,10 @@ const _groups = [
   ['🚗', '🚌', '✈️', '🚀', '🚲', '🚂'],
   ['☀️', '🌙', '⭐', '☁️', '🌈'],
 ];
-
+ 
 class OddPage extends StatelessWidget {
   const OddPage({super.key});
-
+ 
   @override
   Widget build(BuildContext context) => QuizShell(
         title: 'من المختلف؟',
@@ -1795,11 +1839,11 @@ class OddPage extends StatelessWidget {
         },
       );
 }
-
+ 
 // ---------- استمع واختر ----------
 class ListenPage extends StatelessWidget {
   const ListenPage({super.key});
-
+ 
   @override
   Widget build(BuildContext context) => QuizShell(
         title: 'استمع واختر',
@@ -1818,14 +1862,14 @@ class ListenPage extends StatelessWidget {
         },
       );
 }
-
+ 
 // ---------- بالونات ----------
 class BalloonPage extends StatefulWidget {
   const BalloonPage({super.key});
   @override
   State<BalloonPage> createState() => _BalloonPageState();
 }
-
+ 
 class _BalloonPageState extends State<BalloonPage>
     with SingleTickerProviderStateMixin {
   static const total = 8;
@@ -1838,29 +1882,29 @@ class _BalloonPageState extends State<BalloonPage>
   late List<bool> popped;
   int round = 0, score = 0;
   bool missed = false, busy = false;
-
+ 
   String get name => target.say.split('،').first;
-
+ 
   @override
   void initState() {
     super.initState();
     newRound();
     askLater();
   }
-
+ 
   @override
   void dispose() {
     ctl.dispose();
     stopSay();
     super.dispose();
   }
-
+ 
   void askLater() {
     Future.delayed(const Duration(milliseconds: 600), () {
       if (mounted && round < total) say('فَرْقِعْ بَالُونَ حَرْفِ $name');
     });
   }
-
+ 
   void newRound() {
     final all = [...letterItems]..shuffle(_r);
     balloons = all.take(4).toList();
@@ -1871,7 +1915,7 @@ class _BalloonPageState extends State<BalloonPage>
     missed = false;
     busy = false;
   }
-
+ 
   Future<void> pop(int i) async {
     if (busy || popped[i]) return;
     if (balloons[i] == target) {
@@ -1901,7 +1945,7 @@ class _BalloonPageState extends State<BalloonPage>
       say('حَاوِلْ مَرَّةً أُخْرَى');
     }
   }
-
+ 
   Widget balloon(int i, double w, double h) {
     final t = (ctl.value + phases[i]) % 1.0;
     final y = h - t * (h + 170);
@@ -1942,7 +1986,7 @@ class _BalloonPageState extends State<BalloonPage>
       ),
     );
   }
-
+ 
   @override
   Widget build(BuildContext context) {
     if (round >= total) {
@@ -2014,21 +2058,21 @@ class _BalloonPageState extends State<BalloonPage>
     );
   }
 }
-
+ 
 // ---------- لعبة الذاكرة ----------
 class MemoryPage extends StatefulWidget {
   const MemoryPage({super.key});
   @override
   State<MemoryPage> createState() => _MemoryPageState();
 }
-
+ 
 class _MemoryPageState extends State<MemoryPage> {
   int pairs = 3, moves = 0;
   late List<Item> cards;
   late List<bool> open, done;
   int? first;
   bool busy = false, won = false;
-
+ 
   @override
   void initState() {
     super.initState();
@@ -2037,13 +2081,13 @@ class _MemoryPageState extends State<MemoryPage> {
       if (mounted) say('اِبْحَثْ عَنِ الصُّوَرِ الْمُتَشَابِهَة');
     });
   }
-
+ 
   @override
   void dispose() {
     stopSay();
     super.dispose();
   }
-
+ 
   void deal() {
     final pool = [...animalItems]..shuffle(_r);
     final chosen = pool.take(pairs).toList();
@@ -2054,7 +2098,7 @@ class _MemoryPageState extends State<MemoryPage> {
     busy = false;
     moves = 0;
   }
-
+ 
   Future<void> tap(int i) async {
     if (busy || open[i] || done[i]) return;
     setState(() => open[i] = true);
@@ -2091,7 +2135,7 @@ class _MemoryPageState extends State<MemoryPage> {
       });
     }
   }
-
+ 
   Widget cardTile(int i) {
     final shown = open[i] || done[i];
     return GestureDetector(
@@ -2126,7 +2170,7 @@ class _MemoryPageState extends State<MemoryPage> {
       ),
     );
   }
-
+ 
   @override
   Widget build(BuildContext context) {
     if (won) {
@@ -2174,20 +2218,20 @@ class _MemoryPageState extends State<MemoryPage> {
     );
   }
 }
-
+ 
 // ---------- رتّب الأرقام ----------
 class OrderPage extends StatefulWidget {
   const OrderPage({super.key});
   @override
   State<OrderPage> createState() => _OrderPageState();
 }
-
+ 
 class _OrderPageState extends State<OrderPage> {
   static const total = 5;
   int round = 0, score = 0, n = 3, next = 1;
   late List<int> order;
   bool missed = false, busy = false;
-
+ 
   @override
   void initState() {
     super.initState();
@@ -2196,13 +2240,13 @@ class _OrderPageState extends State<OrderPage> {
       if (mounted) say('رَتِّبِ الْأَرْقَامَ مِنَ الْأَصْغَرِ إِلَى الْأَكْبَر');
     });
   }
-
+ 
   @override
   void dispose() {
     stopSay();
     super.dispose();
   }
-
+ 
   void deal() {
     n = [3, 3, 4, 4, 5][min(round, 4)];
     order = List.generate(n, (i) => i + 1)..shuffle(_r);
@@ -2210,7 +2254,7 @@ class _OrderPageState extends State<OrderPage> {
     missed = false;
     busy = false;
   }
-
+ 
   Future<void> tap(int v) async {
     if (busy || v < next) return;
     if (v == next) {
@@ -2241,7 +2285,7 @@ class _OrderPageState extends State<OrderPage> {
       say('حَاوِلْ مَرَّةً أُخْرَى');
     }
   }
-
+ 
   @override
   Widget build(BuildContext context) {
     if (round >= total) {
@@ -2333,14 +2377,14 @@ class _OrderPageState extends State<OrderPage> {
     );
   }
 }
-
+ 
 // ===================== قصاصات الاحتفال =====================
 class Confetti extends StatefulWidget {
   const Confetti({super.key});
   @override
   State<Confetti> createState() => _ConfettiState();
 }
-
+ 
 class _ConfettiState extends State<Confetti>
     with SingleTickerProviderStateMixin {
   late final AnimationController c =
@@ -2349,13 +2393,13 @@ class _ConfettiState extends State<Confetti>
   final xs = List<double>.generate(24, (_) => _r.nextDouble());
   final ph = List<double>.generate(24, (_) => _r.nextDouble());
   static const em = ['🎉', '⭐', '🎈', '✨', '🌟', '🎊'];
-
+ 
   @override
   void dispose() {
     c.dispose();
     super.dispose();
   }
-
+ 
   @override
   Widget build(BuildContext context) => IgnorePointer(
         child: LayoutBuilder(
@@ -2376,7 +2420,7 @@ class _ConfettiState extends State<Confetti>
         ),
       );
 }
-
+ 
 class ConfettiBg extends StatelessWidget {
   final Widget child;
   const ConfettiBg({super.key, required this.child});
@@ -2385,7 +2429,7 @@ class ConfettiBg extends StatelessWidget {
       child:
           Stack(children: [const Positioned.fill(child: Confetti()), child]));
 }
-
+ 
 // ===================== قفل الوالدين والإعدادات =====================
 Future<void> openSettings(BuildContext context) async {
   final a = 3 + _r.nextInt(6), b = 3 + _r.nextInt(6);
@@ -2416,10 +2460,10 @@ Future<void> openSettings(BuildContext context) async {
   );
   if (ok == true && context.mounted) go(context, const SettingsPage());
 }
-
+ 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
-
+ 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
@@ -2489,16 +2533,16 @@ class SettingsPage extends StatelessWidget {
         ),
       );
 }
-
-
+ 
+ 
 // ==================================================================
 // ===================== ألعاب وميزات جديدة ==========================
 // ==================================================================
-
+ 
 // ---------- أول حرف ----------
 class FirstLetterPage extends StatelessWidget {
   const FirstLetterPage({super.key});
-
+ 
   @override
   Widget build(BuildContext context) => QuizShell(
         title: 'أول حرف',
@@ -2517,11 +2561,11 @@ class FirstLetterPage extends StatelessWidget {
         },
       );
 }
-
+ 
 // ---------- ظلّ الصورة ----------
 class ShadowPage extends StatelessWidget {
   const ShadowPage({super.key});
-
+ 
   @override
   Widget build(BuildContext context) => QuizShell(
         title: 'ظلّ الصورة',
@@ -2543,11 +2587,11 @@ class ShadowPage extends StatelessWidget {
         },
       );
 }
-
+ 
 // ---------- أكمل النمط ----------
 class PatternPage extends StatelessWidget {
   const PatternPage({super.key});
-
+ 
   @override
   Widget build(BuildContext context) => QuizShell(
         title: 'أكمل النمط',
@@ -2574,11 +2618,11 @@ class PatternPage extends StatelessWidget {
         },
       );
 }
-
+ 
 // ---------- الأكبر والأصغر ----------
 class BiggerPage extends StatelessWidget {
   const BiggerPage({super.key});
-
+ 
   @override
   Widget build(BuildContext context) => QuizShell(
         title: 'الأكبر والأصغر',
@@ -2599,27 +2643,27 @@ class BiggerPage extends StatelessWidget {
         },
       );
 }
-
+ 
 // ---------- ذاكرة الحروف (حرف + صورته) ----------
 class _MCard {
   final Item item;
   final bool isLetter;
   _MCard(this.item, this.isLetter);
 }
-
+ 
 class LetterMemoryPage extends StatefulWidget {
   const LetterMemoryPage({super.key});
   @override
   State<LetterMemoryPage> createState() => _LetterMemoryPageState();
 }
-
+ 
 class _LetterMemoryPageState extends State<LetterMemoryPage> {
   int pairs = 3, moves = 0;
   late List<_MCard> cards;
   late List<bool> open, done;
   int? first;
   bool busy = false, won = false;
-
+ 
   @override
   void initState() {
     super.initState();
@@ -2628,13 +2672,13 @@ class _LetterMemoryPageState extends State<LetterMemoryPage> {
       if (mounted) say('طَابِقِ الْحَرْفَ مَعَ صُورَتِه');
     });
   }
-
+ 
   @override
   void dispose() {
     stopSay();
     super.dispose();
   }
-
+ 
   void deal() {
     final pool = [...letterItems]..shuffle(_r);
     final chosen = pool.take(pairs).toList();
@@ -2648,7 +2692,7 @@ class _LetterMemoryPageState extends State<LetterMemoryPage> {
     busy = false;
     moves = 0;
   }
-
+ 
   Future<void> tap(int i) async {
     if (busy || open[i] || done[i]) return;
     setState(() => open[i] = true);
@@ -2686,7 +2730,7 @@ class _LetterMemoryPageState extends State<LetterMemoryPage> {
       });
     }
   }
-
+ 
   Widget cardTile(int i) {
     final shown = open[i] || done[i];
     final c = cards[i];
@@ -2728,7 +2772,7 @@ class _LetterMemoryPageState extends State<LetterMemoryPage> {
       ),
     );
   }
-
+ 
   @override
   Widget build(BuildContext context) {
     if (won) {
@@ -2776,7 +2820,7 @@ class _LetterMemoryPageState extends State<LetterMemoryPage> {
     );
   }
 }
-
+ 
 // ---------- لوحة الرسم الحر ----------
 class PaintStroke {
   final Color color;
@@ -2784,11 +2828,11 @@ class PaintStroke {
   final List<Offset> pts;
   PaintStroke(this.color, this.width, this.pts);
 }
-
+ 
 class PaintPainter extends CustomPainter {
   final List<PaintStroke> strokes;
   PaintPainter(this.strokes);
-
+ 
   @override
   void paint(Canvas canvas, Size size) {
     for (final s in strokes) {
@@ -2811,17 +2855,17 @@ class PaintPainter extends CustomPainter {
       );
     }
   }
-
+ 
   @override
   bool shouldRepaint(covariant PaintPainter old) => true;
 }
-
+ 
 class PaintPage extends StatefulWidget {
   const PaintPage({super.key});
   @override
   State<PaintPage> createState() => _PaintPageState();
 }
-
+ 
 class _PaintPageState extends State<PaintPage> {
   final List<PaintStroke> strokes = [];
   Color cur = Colors.red;
@@ -2838,7 +2882,7 @@ class _PaintPageState extends State<PaintPage> {
     Colors.black,
     Colors.white,
   ];
-
+ 
   @override
   void initState() {
     super.initState();
@@ -2846,13 +2890,13 @@ class _PaintPageState extends State<PaintPage> {
       if (mounted) say('اِرْسُمْ مَا تُحِبّ');
     });
   }
-
+ 
   @override
   void dispose() {
     stopSay();
     super.dispose();
   }
-
+ 
   Widget swatch(Color c) => GestureDetector(
         onTap: () => setState(() => cur = c),
         child: Container(
@@ -2868,7 +2912,7 @@ class _PaintPageState extends State<PaintPage> {
           ),
         ),
       );
-
+ 
   Widget sizeBtn(double v) => GestureDetector(
         onTap: () => setState(() => w = v),
         child: Container(
@@ -2888,7 +2932,7 @@ class _PaintPageState extends State<PaintPage> {
                   const BoxDecoration(color: Colors.black87, shape: BoxShape.circle)),
         ),
       );
-
+ 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
@@ -2955,24 +2999,24 @@ class _PaintPageState extends State<PaintPage> {
         ),
       );
 }
-
+ 
 // ---------- حقل اسم الطفل (في الإعدادات) ----------
 class _NameField extends StatefulWidget {
   const _NameField();
   @override
   State<_NameField> createState() => _NameFieldState();
 }
-
+ 
 class _NameFieldState extends State<_NameField> {
   late final TextEditingController ctl =
       TextEditingController(text: childName.value);
-
+ 
   @override
   void dispose() {
     ctl.dispose();
     super.dispose();
   }
-
+ 
   @override
   Widget build(BuildContext context) => TextField(
         controller: ctl,
@@ -2989,3 +3033,4 @@ class _NameFieldState extends State<_NameField> {
         },
       );
 }
+ 

@@ -510,7 +510,11 @@ class Home extends StatelessWidget {
                             color: Colors.deepPurple,
                             height: 1.3)),
                     GestureDetector(
-                      onTap: () => say(letterOfDay().say),
+                      onTap: () => go(
+                          context,
+                          LearnPage(
+                              cat: cats[0],
+                              start: letterItems.indexOf(letterOfDay()))),
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.symmetric(
@@ -630,20 +634,21 @@ class PickPage extends StatelessWidget {
 // ===================== التعلّم =====================
 class LearnPage extends StatefulWidget {
   final Cat cat;
-  const LearnPage({super.key, required this.cat});
+  final int start;
+  const LearnPage({super.key, required this.cat, this.start = 0});
   @override
   State<LearnPage> createState() => _LearnPageState();
 }
  
 class _LearnPageState extends State<LearnPage> {
-  final pc = PageController();
-  int cur = 0;
+  late final PageController pc = PageController(initialPage: widget.start);
+  late int cur = widget.start;
  
   @override
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted) say(widget.cat.items[0].say);
+      if (mounted) say(widget.cat.items[widget.start].say);
     });
   }
  
@@ -2972,8 +2977,10 @@ class _PaintPageState extends State<PaintPage> {
                   child: Row(children: colors.map(swatch).toList()),
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: 8,
                   children: [
                     sizeBtn(8),
                     sizeBtn(16),

@@ -10,6 +10,7 @@ Future<void> main() async {
     stars.value = p.getInt('stars') ?? 0;
     soundOn.value = p.getBool('sound') ?? true;
     speechRate.value = p.getDouble('rate') ?? 0.38;
+    childName.value = p.getString('name') ?? '';
   } catch (_) {}
   runApp(const App());
 }
@@ -85,12 +86,20 @@ void stopSay() {
 final stars = ValueNotifier<int>(0);
 final soundOn = ValueNotifier<bool>(true);
 final speechRate = ValueNotifier<double>(0.38);
+final childName = ValueNotifier<String>('');
+
+String greetName() =>
+    childName.value.trim().isEmpty ? 'بَطَل' : childName.value.trim();
+
+Item letterOfDay() => letterItems[
+    DateTime.now().difference(DateTime(2026)).inDays.abs() % letterItems.length];
 
 Future<void> saveSettings() async {
   try {
     final p = await SharedPreferences.getInstance();
     await p.setBool('sound', soundOn.value);
     await p.setDouble('rate', speechRate.value);
+    await p.setString('name', childName.value);
   } catch (_) {}
 }
 
@@ -465,7 +474,7 @@ class Home extends StatelessWidget {
                   children: [
                     Bounce(
                       child: GestureDetector(
-                        onTap: () => say('أَهْلًا يَا بَطَل! هَيَّا نَتَعَلَّم'),
+                        onTap: () => say('أَهْلًا يَا ${greetName()}! هَيَّا نَتَعَلَّم'),
                         child:
                             const Text('🐻', style: TextStyle(fontSize: 100)),
                       ),
@@ -482,11 +491,17 @@ class Home extends StatelessWidget {
                               blurRadius: 12)
                         ],
                       ),
-                      child: const Text('أهلاً يا بطل! هيا نتعلّم 👋',
-                          style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.deepPurple)),
+                      child: ValueListenableBuilder<String>(
+                        valueListenable: childName,
+                        builder: (_, n, __) => Text(
+                            n.trim().isEmpty
+                                ? 'أهلاً يا بطل! هيا نتعلّم 👋'
+                                : 'أهلاً يا ${n.trim()}! هيا نتعلّم 👋',
+                            style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.deepPurple)),
+                      ),
                     ),
                     const Text('حروفي',
                         style: TextStyle(
@@ -494,6 +509,21 @@ class Home extends StatelessWidget {
                             fontWeight: FontWeight.w900,
                             color: Colors.deepPurple,
                             height: 1.3)),
+                    GestureDetector(
+                      onTap: () => say(letterOfDay().say),
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 6),
+                        decoration: BoxDecoration(
+                            color: Colors.amber.shade100,
+                            borderRadius: BorderRadius.circular(24)),
+                        child: Text(
+                            'حرف اليوم: ${letterOfDay().sym}  ${letterOfDay().pic} 🔊',
+                            style: const TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.bold)),
+                      ),
+                    ),
                     MenuCard(
                         title: 'تعلّم',
                         emoji: '📖',
@@ -1380,6 +1410,36 @@ class GamesPage extends StatelessWidget {
                       emoji: '🧩',
                       color: Colors.pink,
                       onTap: () => go(context, const OrderPage())),
+                  MenuCard(
+                      title: 'أول حرف',
+                      emoji: '🔤',
+                      color: Colors.deepOrange,
+                      onTap: () => go(context, const FirstLetterPage())),
+                  MenuCard(
+                      title: 'ظلّ الصورة',
+                      emoji: '🌑',
+                      color: Colors.blueGrey,
+                      onTap: () => go(context, const ShadowPage())),
+                  MenuCard(
+                      title: 'أكمل النمط',
+                      emoji: '🔁',
+                      color: Colors.cyan.shade700,
+                      onTap: () => go(context, const PatternPage())),
+                  MenuCard(
+                      title: 'الأكبر والأصغر',
+                      emoji: '⚖️',
+                      color: Colors.brown,
+                      onTap: () => go(context, const BiggerPage())),
+                  MenuCard(
+                      title: 'ذاكرة الحروف',
+                      emoji: '🃏',
+                      color: Colors.deepPurple,
+                      onTap: () => go(context, const LetterMemoryPage())),
+                  MenuCard(
+                      title: 'لوحة الرسم',
+                      emoji: '🖌️',
+                      color: Colors.pink,
+                      onTap: () => go(context, const PaintPage())),
                   const SizedBox(height: 16),
                 ],
               ),
@@ -2371,6 +2431,8 @@ class SettingsPage extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
+                const _NameField(),
+                const SizedBox(height: 12),
                 ValueListenableBuilder<bool>(
                   valueListenable: soundOn,
                   builder: (_, v, __) => SwitchListTile(
@@ -2425,5 +2487,505 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
         ),
+      );
+}
+
+
+// ==================================================================
+// ===================== ألعاب وميزات جديدة ==========================
+// ==================================================================
+
+// ---------- أول حرف ----------
+class FirstLetterPage extends StatelessWidget {
+  const FirstLetterPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => QuizShell(
+        title: 'أول حرف',
+        make: () {
+          final all = [...letterItems]..shuffle(_r);
+          final opts = all.take(3).toList();
+          final t = opts[_r.nextInt(3)];
+          final w = t.say.split('،').last.trim();
+          return Q(
+            'بِمَاذَا تَبْدَأُ كَلِمَةُ $w؟',
+            'اختاري الحرف الأول من الكلمة',
+            Text(t.pic, style: const TextStyle(fontSize: 100)),
+            opts.map((o) => o.sym).toList(),
+            opts.indexOf(t),
+          );
+        },
+      );
+}
+
+// ---------- ظلّ الصورة ----------
+class ShadowPage extends StatelessWidget {
+  const ShadowPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => QuizShell(
+        title: 'ظلّ الصورة',
+        make: () {
+          final all = [...animalItems, ...vehicleItems]..shuffle(_r);
+          final opts = all.take(3).toList();
+          final t = opts[_r.nextInt(3)];
+          return Q(
+            'مَا هَذَا الظِّلّ؟',
+            'ما صاحب هذا الظل؟',
+            ColorFiltered(
+              colorFilter:
+                  const ColorFilter.mode(Colors.black87, BlendMode.srcIn),
+              child: Text(t.pic, style: const TextStyle(fontSize: 110)),
+            ),
+            opts.map((o) => o.pic).toList(),
+            opts.indexOf(t),
+          );
+        },
+      );
+}
+
+// ---------- أكمل النمط ----------
+class PatternPage extends StatelessWidget {
+  const PatternPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => QuizShell(
+        title: 'أكمل النمط',
+        make: () {
+          final pool = ['🍎', '🍌', '🍇', '🐶', '🐱', '⭐', '🌸', '🚗']
+            ..shuffle(_r);
+          final a = pool[0], b = pool[1], c = pool[2];
+          final seq = _r.nextBool() ? [a, b, a, b, a] : [a, a, b, a, a];
+          final opts = [b, a, c]..shuffle(_r);
+          return Q(
+            'مَا الشَّكْلُ التَّالِي؟',
+            'ما الشكل الذي يكمل النمط؟',
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final e in seq)
+                  Text(e, style: const TextStyle(fontSize: 44)),
+                const Text('❓', style: TextStyle(fontSize: 44)),
+              ],
+            ),
+            opts,
+            opts.indexOf(b),
+          );
+        },
+      );
+}
+
+// ---------- الأكبر والأصغر ----------
+class BiggerPage extends StatelessWidget {
+  const BiggerPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => QuizShell(
+        title: 'الأكبر والأصغر',
+        make: () {
+          final nums = List.generate(10, (i) => i + 1)..shuffle(_r);
+          final three = nums.take(3).toList();
+          final big = _r.nextBool();
+          final target = big ? three.reduce(max) : three.reduce(min);
+          return Q(
+            big ? 'اِخْتَرِ الرَّقْمَ الْأَكْبَر' : 'اِخْتَرِ الرَّقْمَ الْأَصْغَر',
+            big ? 'اختاري الرقم الأكبر' : 'اختاري الرقم الأصغر',
+            Text(big ? '🐘 الأكبر' : '🐭 الأصغر',
+                style:
+                    const TextStyle(fontSize: 50, fontWeight: FontWeight.bold)),
+            three.map((v) => _numSyms[v - 1]).toList(),
+            three.indexOf(target),
+          );
+        },
+      );
+}
+
+// ---------- ذاكرة الحروف (حرف + صورته) ----------
+class _MCard {
+  final Item item;
+  final bool isLetter;
+  _MCard(this.item, this.isLetter);
+}
+
+class LetterMemoryPage extends StatefulWidget {
+  const LetterMemoryPage({super.key});
+  @override
+  State<LetterMemoryPage> createState() => _LetterMemoryPageState();
+}
+
+class _LetterMemoryPageState extends State<LetterMemoryPage> {
+  int pairs = 3, moves = 0;
+  late List<_MCard> cards;
+  late List<bool> open, done;
+  int? first;
+  bool busy = false, won = false;
+
+  @override
+  void initState() {
+    super.initState();
+    deal();
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) say('طَابِقِ الْحَرْفَ مَعَ صُورَتِه');
+    });
+  }
+
+  @override
+  void dispose() {
+    stopSay();
+    super.dispose();
+  }
+
+  void deal() {
+    final pool = [...letterItems]..shuffle(_r);
+    final chosen = pool.take(pairs).toList();
+    cards = [
+      for (final c in chosen) _MCard(c, true),
+      for (final c in chosen) _MCard(c, false),
+    ]..shuffle(_r);
+    open = List.filled(cards.length, false);
+    done = List.filled(cards.length, false);
+    first = null;
+    busy = false;
+    moves = 0;
+  }
+
+  Future<void> tap(int i) async {
+    if (busy || open[i] || done[i]) return;
+    setState(() => open[i] = true);
+    final c = cards[i];
+    say(c.isLetter ? c.item.say.split('،').first : c.item.say.split('،').last);
+    if (first == null) {
+      first = i;
+      return;
+    }
+    final a = first!;
+    first = null;
+    moves++;
+    if (cards[a].item == c.item && cards[a].isLetter != c.isLetter) {
+      setState(() {
+        done[a] = true;
+        done[i] = true;
+      });
+      if (done.every((d) => d)) {
+        addStar();
+        say('أَحْسَنْتَ يَا بَطَل');
+        await Future.delayed(const Duration(milliseconds: 1500));
+        if (!mounted) return;
+        setState(() => won = true);
+      } else {
+        say('أَحْسَنْتَ');
+      }
+    } else {
+      busy = true;
+      await Future.delayed(const Duration(milliseconds: 1100));
+      if (!mounted) return;
+      setState(() {
+        open[a] = false;
+        open[i] = false;
+        busy = false;
+      });
+    }
+  }
+
+  Widget cardTile(int i) {
+    final shown = open[i] || done[i];
+    final c = cards[i];
+    return GestureDetector(
+      onTap: () => tap(i),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: done[i]
+              ? Colors.green.shade100
+              : shown
+                  ? Colors.white
+                  : palette[i % palette.length].shade300,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+              color: done[i] ? Colors.green : Colors.white, width: 4),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withValues(alpha: .1),
+                blurRadius: 8,
+                offset: const Offset(0, 4))
+          ],
+        ),
+        child: shown
+            ? Padding(
+                padding: const EdgeInsets.all(10),
+                child: FittedBox(
+                  child: c.isLetter
+                      ? Text(c.item.sym,
+                          style: TextStyle(
+                              fontSize: 70,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.deepPurple.shade400))
+                      : Text(c.item.pic, style: const TextStyle(fontSize: 60)),
+                ),
+              )
+            : const Text('❓', style: TextStyle(fontSize: 44)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (won) {
+      return ResultView(
+        score: pairs,
+        total: pairs,
+        line: 'أنهيت اللعبة في $moves محاولة ⭐',
+        againText: 'مستوى أصعب',
+        again: () {
+          setState(() {
+            won = false;
+            if (pairs < 6) pairs++;
+            deal();
+          });
+        },
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: bgTop,
+        centerTitle: true,
+        title: const Text('ذاكرة الحروف'),
+        actions: [starChip()],
+      ),
+      body: Bg(
+        child: SafeArea(
+          child: Column(
+            children: [
+              const SizedBox(height: 8),
+              const Text('طابقي الحرف مع صورته 🃏',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              Expanded(
+                child: GridView.count(
+                  crossAxisCount: 3,
+                  padding: const EdgeInsets.all(18),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  children: List.generate(cards.length, cardTile),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------- لوحة الرسم الحر ----------
+class PaintStroke {
+  final Color color;
+  final double width;
+  final List<Offset> pts;
+  PaintStroke(this.color, this.width, this.pts);
+}
+
+class PaintPainter extends CustomPainter {
+  final List<PaintStroke> strokes;
+  PaintPainter(this.strokes);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final s in strokes) {
+      if (s.pts.length == 1) {
+        canvas.drawCircle(s.pts.first, s.width / 2, Paint()..color = s.color);
+        continue;
+      }
+      final path = Path()..moveTo(s.pts.first.dx, s.pts.first.dy);
+      for (final o in s.pts.skip(1)) {
+        path.lineTo(o.dx, o.dy);
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = s.color
+          ..strokeWidth = s.width
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant PaintPainter old) => true;
+}
+
+class PaintPage extends StatefulWidget {
+  const PaintPage({super.key});
+  @override
+  State<PaintPage> createState() => _PaintPageState();
+}
+
+class _PaintPageState extends State<PaintPage> {
+  final List<PaintStroke> strokes = [];
+  Color cur = Colors.red;
+  double w = 16;
+  static const colors = <Color>[
+    Colors.red,
+    Colors.orange,
+    Colors.amber,
+    Colors.green,
+    Colors.blue,
+    Colors.purple,
+    Colors.pink,
+    Colors.brown,
+    Colors.black,
+    Colors.white,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) say('اِرْسُمْ مَا تُحِبّ');
+    });
+  }
+
+  @override
+  void dispose() {
+    stopSay();
+    super.dispose();
+  }
+
+  Widget swatch(Color c) => GestureDetector(
+        onTap: () => setState(() => cur = c),
+        child: Container(
+          width: 36,
+          height: 36,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          decoration: BoxDecoration(
+            color: c,
+            shape: BoxShape.circle,
+            border: Border.all(
+                color: cur == c ? Colors.deepPurple : Colors.grey.shade400,
+                width: cur == c ? 4 : 1.5),
+          ),
+        ),
+      );
+
+  Widget sizeBtn(double v) => GestureDetector(
+        onTap: () => setState(() => w = v),
+        child: Container(
+          width: 46,
+          height: 46,
+          margin: const EdgeInsets.symmetric(horizontal: 6),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: w == v ? Colors.deepPurple.shade100 : Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.deepPurple.shade200, width: 2),
+          ),
+          child: Container(
+              width: v / 1.4,
+              height: v / 1.4,
+              decoration:
+                  const BoxDecoration(color: Colors.black87, shape: BoxShape.circle)),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          backgroundColor: bgTop,
+          centerTitle: true,
+          title: const Text('لوحة الرسم'),
+        ),
+        body: Bg(
+          child: SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Container(
+                    margin: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(color: Colors.pink.shade200, width: 5),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onPanStart: (d) => setState(() =>
+                            strokes.add(PaintStroke(cur, w, [d.localPosition]))),
+                        onPanUpdate: (d) =>
+                            setState(() => strokes.last.pts.add(d.localPosition)),
+                        child: SizedBox.expand(
+                            child: CustomPaint(painter: PaintPainter(strokes))),
+                      ),
+                    ),
+                  ),
+                ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(children: colors.map(swatch).toList()),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    sizeBtn(8),
+                    sizeBtn(16),
+                    sizeBtn(30),
+                    const SizedBox(width: 12),
+                    ElevatedButton(
+                      onPressed: () => setState(() => strokes.clear()),
+                      child: const Text('مسح 🧽', style: TextStyle(fontSize: 18)),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed: () => setState(() {
+                        if (strokes.isNotEmpty) strokes.removeLast();
+                      }),
+                      child: const Text('↩️', style: TextStyle(fontSize: 18)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+// ---------- حقل اسم الطفل (في الإعدادات) ----------
+class _NameField extends StatefulWidget {
+  const _NameField();
+  @override
+  State<_NameField> createState() => _NameFieldState();
+}
+
+class _NameFieldState extends State<_NameField> {
+  late final TextEditingController ctl =
+      TextEditingController(text: childName.value);
+
+  @override
+  void dispose() {
+    ctl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+        controller: ctl,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 22),
+        decoration: const InputDecoration(
+            labelText: 'اسم الطفل',
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder()),
+        onChanged: (v) {
+          childName.value = v;
+          saveSettings();
+        },
       );
 }
